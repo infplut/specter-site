@@ -17,7 +17,8 @@ https://funpay.com/users/7776085/
 1. Создай публичный репозиторий, например `specter-site`.
 2. Загрузи в него все файлы из этой папки:
    - `index.html`
-   - папку `assets`
+   - картинки `logo.png`, `esp.png`, `aimbot.png`, `silent-aim.png`, `player.png`, `world.png`, `players.png`
+   - `favicon.ico`
 3. Открой **Settings → Pages**.
 4. Source: **Deploy from a branch**.
 5. Branch: `main`, folder: `/ (root)`.
@@ -40,6 +41,6 @@ GitHub Pages может заблокировать сайт за тематик�
 
 ## Что менять
 
-- `assets/logo.png` — логотип.
-- `assets/*.png` — скриншоты.
+- `logo.png` — логотип.
+- `*.png` — скриншоты.
 - `index.html` — тексты, цены, ссылка на FunPay.
