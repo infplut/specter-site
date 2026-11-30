@@ -53,11 +53,7 @@ header{
 .nav{height:74px;display:flex;align-items:center;justify-content:space-between;gap:26px}
 .brand{display:flex;align-items:center;gap:12px;font-weight:750;letter-spacing:2.2px}
 .brand img{width:40px;height:40px;border-radius:11px;object-fit:cover;border:1px solid #ffffff1f;box-shadow:0 0 28px #ff6b2c44;transition:transform .3s ease,box-shadow .3s ease}
-.brand:hover img{animation:brandSwing 1.6s ease-in-out infinite;box-shadow:0 0 36px #ff6b2c66}
-@keyframes brandSwing{
-  0%,100%{transform:rotate(-8deg) scale(1.08)}
-  50%{transform:rotate(8deg) scale(1.08)}
-}
+.brand:hover img{transform:rotate(-6deg) scale(1.08);box-shadow:0 0 36px #ff6b2c66}
 .brand span{font-size:16px}
 nav{display:flex;gap:26px;color:#b4b4bd;font-size:13.5px}
 nav a{position:relative;padding:6px 0}
@@ -128,23 +124,16 @@ h1{
 }
 .logo-shell:hover:after{transform:translateX(130%)}
 .logo-shell:hover img{
-  animation:logoSpin 2.8s ease-in-out infinite;
+  transform:scale(1.025);
   filter:brightness(1.08);
   box-shadow:0 46px 120px #000d, 0 0 90px #ff6b2c55;
 }
-@keyframes logoSpin{
-  0%,100%{transform:translateY(0) rotateY(-16deg) scale(1.03)}
-  25%{transform:translateY(-4px) rotateY(0deg) scale(1.045)}
-  50%{transform:translateY(-6px) rotateY(16deg) scale(1.055)}
-  75%{transform:translateY(-4px) rotateY(0deg) scale(1.045)}
-}
-.logo-card{z-index:3}
 .logo-card{
-  position:absolute;left:50%;bottom:-22px;transform:translateX(-50%);
+  position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:5;
   display:flex;align-items:center;gap:14px;white-space:nowrap;
   padding:11px 16px;border-radius:13px;border:1px solid #3a2a21;
   background:linear-gradient(180deg,#15100d,#0c0907);
-  box-shadow:0 20px 50px #000a;
+  box-shadow:0 20px 50px #000a;pointer-events:none;
 }
 .logo-card .dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 12px var(--green)}
 .logo-card strong{font-size:12.5px;font-weight:650;color:#f0ded4}
@@ -288,8 +277,8 @@ footer{border-top:1px solid var(--line-soft);padding:26px 0 40px;color:#6e6e78;f
       <div class="hero-visual">
         <div class="logo-shell">
           <img src="logo.png?v=9" alt="Specter logo">
-          <div class="logo-card"><span class="dot"></span><strong>Key system</strong><span>HWID protected</span></div>
         </div>
+        <div class="logo-card"><span class="dot"></span><strong>Key system</strong><span>HWID protected</span></div>
       </div>
     </section>
 
@@ -400,8 +389,8 @@ footer{border-top:1px solid var(--line-soft);padding:26px 0 40px;color:#6e6e78;f
     (function loop() {
       cx += (tx - cx) * 0.08;
       cy += (ty - cy) * 0.08;
-      shell.style.setProperty('--ry', (cx * 11).toFixed(2) + 'deg');
-      shell.style.setProperty('--rx', (-cy * 9).toFixed(2) + 'deg');
+      shell.style.setProperty('--ry', (cx * 14).toFixed(2) + 'deg');
+      shell.style.setProperty('--rx', (-cy * 5).toFixed(2) + 'deg');
       requestAnimationFrame(loop);
     })();
   }
