@@ -166,18 +166,68 @@ h1{
 .feature ul{margin:0;padding:0;list-style:none;display:grid;gap:7px}
 .feature li{color:#a8a8b1;font-size:13.2px;display:flex;gap:8px}
 .feature li:before{content:"›";color:#7a5140}
-.shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
-.shot{
-  position:relative;display:block;overflow:hidden;border-radius:13px;
-  border:1px solid var(--line);background:#08080a;
-  transition:border-color .25s ease,transform .25s ease;
+.carousel{position:relative}
+.carousel-stage{
+  position:relative;overflow:hidden;border-radius:16px;border:1px solid var(--line);
+  background:#050507;cursor:zoom-in;box-shadow:0 24px 70px #0008;
 }
-.shot:hover{border-color:#55382a;transform:translateY(-2px)}
-.shot img{display:block;width:100%;transition:transform .35s ease,filter .35s ease}
-.shot:hover img{transform:scale(1.025);filter:brightness(1.07)}
-.shot span{
-  position:absolute;left:12px;bottom:10px;padding:5px 9px;border-radius:999px;
-  background:#060608e6;border:1px solid #ffffff1a;color:#d5d5dc;font-size:11px;
+.carousel-stage>img{
+  display:block;width:100%;height:min(62vw,620px);object-fit:contain;
+  background:radial-gradient(circle at 50% 50%,#0b0b10,#040406);
+  transition:filter .3s ease;
+}
+.carousel-stage:hover>img{filter:brightness(1.05)}
+.carousel-arrow{
+  position:absolute;top:50%;transform:translateY(-50%);
+  width:42px;height:52px;border-radius:10px;border:1px solid #ffffff1f;
+  background:#070709cc;color:#fff;font-size:28px;line-height:1;cursor:pointer;
+  display:grid;place-items:center;backdrop-filter:blur(8px);
+}
+.carousel-arrow:hover{background:#ff6b2c;border-color:#ff6b2c;color:#160b06}
+.carousel-arrow.prev{left:12px}
+.carousel-arrow.next{right:12px}
+.carousel-info{
+  position:absolute;left:14px;bottom:12px;right:14px;display:flex;
+  align-items:center;gap:10px;flex-wrap:wrap;pointer-events:none;
+}
+.carousel-info strong{
+  padding:6px 10px;border-radius:8px;background:#070709e6;border:1px solid #ffffff1a;
+  color:#fff;font-size:12px;
+}
+.carousel-info span{
+  padding:6px 10px;border-radius:8px;background:#070709cc;border:1px solid #ffffff12;
+  color:#b4b4bd;font-size:11.5px;
+}
+.carousel-thumbs{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:10px}
+.thumb{
+  padding:0;border:1px solid var(--line);border-radius:9px;overflow:hidden;
+  background:#08080a;cursor:pointer;opacity:.55;transition:opacity .2s,border-color .2s,transform .2s;
+}
+.thumb img{display:block;width:100%;height:74px;object-fit:cover}
+.thumb:hover{opacity:.85;transform:translateY(-1px)}
+.thumb.active{opacity:1;border-color:#ff6b2c;box-shadow:0 0 0 1px #ff6b2c66}
+.lightbox{
+  position:fixed;inset:0;z-index:100;display:none;place-items:center;
+  background:#000000ed;backdrop-filter:blur(10px);padding:28px;
+}
+.lightbox.open{display:grid}
+.lightbox img{max-width:94vw;max-height:86vh;object-fit:contain;border-radius:10px;box-shadow:0 30px 100px #000}
+.lightbox-close{
+  position:absolute;top:18px;right:22px;width:42px;height:42px;border-radius:50%;
+  border:1px solid #ffffff22;background:#111114;color:#fff;font-size:24px;cursor:pointer;
+}
+.lightbox-close:hover{background:#ff6b2c;color:#120a05}
+.lightbox-arrow{
+  position:absolute;top:50%;transform:translateY(-50%);width:48px;height:64px;
+  border-radius:10px;border:1px solid #ffffff1f;background:#111114cc;color:#fff;
+  font-size:32px;cursor:pointer;
+}
+.lightbox-arrow:hover{background:#ff6b2c;color:#120a05}
+.lightbox-arrow.prev{left:18px}.lightbox-arrow.next{right:18px}
+.lightbox-caption{
+  position:absolute;bottom:18px;left:50%;transform:translateX(-50%);
+  color:#cfcfd6;background:#111114cc;border:1px solid #ffffff14;
+  padding:8px 14px;border-radius:999px;font-size:12px;white-space:nowrap;
 }
 .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;counter-reset:step}
 .step{position:relative;padding:21px;border-radius:var(--radius);border:1px solid var(--line);background:#0d0d10}
@@ -233,6 +283,12 @@ footer{border-top:1px solid var(--line-soft);padding:26px 0 40px;color:#6e6e78;f
   .buy-mark{display:none}
   .section-head{display:block}
   .section-head p{margin-top:8px}
+  .carousel-stage>img{height:58vw;min-height:220px}
+  .carousel-thumbs{grid-template-columns:repeat(3,1fr)}
+  .thumb img{height:58px}
+  .carousel-arrow{width:34px;height:44px;font-size:23px}
+  .lightbox-arrow{width:38px;height:52px;font-size:26px}
+  .lightbox-caption{white-space:normal;text-align:center;max-width:80vw}
 }
 @media(prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
@@ -312,16 +368,24 @@ footer{border-top:1px solid var(--line-soft);padding:26px 0 40px;color:#6e6e78;f
     <section class="section" id="screens">
       <div class="section-head">
         <div><div class="label">Интерфейс</div><h2>Скриншоты</h2></div>
-        <p>Реальные модули клиента. Нажми на карточку, чтобы открыть изображение.</p>
+        <p>Листай стрелками или миниатюрами. Нажми на изображение, чтобы открыть его на весь экран.</p>
       </div>
-      <div class="shots">
-        <a class="shot reveal" href="esp.png?v=9" target="_blank" rel="noopener"><img src="esp.png?v=9" alt="ESP"><span>ESP</span></a>
-        <a class="shot reveal" href="aimbot.png?v=9" target="_blank" rel="noopener"><img src="aimbot.png?v=9" alt="Aimbot"><span>Aimbot</span></a>
-        <a class="shot reveal" href="silent-aim.png?v=9" target="_blank" rel="noopener"><img src="silent-aim.png?v=9" alt="Silent Aim"><span>Silent Aim</span></a>
-        <a class="shot reveal" href="player.png?v=9" target="_blank" rel="noopener"><img src="player.png?v=9" alt="Movement"><span>Movement</span></a>
-        <a class="shot reveal" href="world.png?v=9" target="_blank" rel="noopener"><img src="world.png?v=9" alt="World"><span>World</span></a>
-        <a class="shot reveal" href="players.png?v=9" target="_blank" rel="noopener"><img src="players.png?v=9" alt="Players"><span>Players</span></a>
-        <a class="shot reveal" href="configs.png?v=9" target="_blank" rel="noopener"><img src="configs.png?v=9" alt="Configs"><span>Configs</span></a>
+      <div class="carousel reveal" id="gallery">
+        <div class="carousel-stage" id="carouselStage">
+          <img id="carouselImage" src="showcase.jpg?v=13" alt="Specter showcase">
+          <button class="carousel-arrow prev" id="prevImage" type="button" aria-label="Назад">‹</button>
+          <button class="carousel-arrow next" id="nextImage" type="button" aria-label="Вперёд">›</button>
+          <div class="carousel-info"><strong id="carouselTitle">Showcase</strong><span id="carouselCaption">HUD, watermark, Bind list и ESP в игре</span></div>
+        </div>
+        <div class="carousel-thumbs" id="carouselThumbs"></div>
+      </div>
+
+      <div class="lightbox" id="lightbox" aria-hidden="true">
+        <button class="lightbox-close" id="lightboxClose" type="button" aria-label="Закрыть">×</button>
+        <button class="lightbox-arrow prev" id="lightboxPrev" type="button" aria-label="Назад">‹</button>
+        <img id="lightboxImage" src="showcase.jpg?v=13" alt="Specter">
+        <button class="lightbox-arrow next" id="lightboxNext" type="button" aria-label="Вперёд">›</button>
+        <div class="lightbox-caption" id="lightboxCaption">Showcase</div>
       </div>
     </section>
 
@@ -412,6 +476,101 @@ footer{border-top:1px solid var(--line-soft);padding:26px 0 40px;color:#6e6e78;f
     });
   }, { threshold: 0.12 });
   items.forEach(function (item) { observer.observe(item); });
+})();
+</script>
+<script>
+(function () {
+  const slides = [
+    { src: 'showcase.jpg?v=13', title: 'Showcase', caption: 'HUD, watermark, Bind list и ESP в игре' },
+    { src: 'aim.png?v=13', title: 'Aimbot', caption: 'Aimbot, Triggerbot и Hitbox expander' },
+    { src: 'esp.png?v=13', title: 'ESP', caption: 'ESP preview, Boxes, Skeleton и Chams' },
+    { src: 'movement.png?v=13', title: 'Movement', caption: 'Speed, Noclip, Flight и Infinite jump' },
+    { src: 'players.png?v=13', title: 'Players', caption: 'Список игроков, Spectate и Teleport' }
+  ];
+  const stage = document.getElementById('carouselStage');
+  const image = document.getElementById('carouselImage');
+  const title = document.getElementById('carouselTitle');
+  const caption = document.getElementById('carouselCaption');
+  const thumbs = document.getElementById('carouselThumbs');
+  const lightbox = document.getElementById('lightbox');
+  const lightboxImage = document.getElementById('lightboxImage');
+  const lightboxCaption = document.getElementById('lightboxCaption');
+  let index = 0;
+  let touchX = null;
+
+  function render() {
+    const slide = slides[index];
+    image.src = slide.src;
+    image.alt = slide.title;
+    title.textContent = slide.title;
+    caption.textContent = slide.caption;
+    lightboxImage.src = slide.src;
+    lightboxImage.alt = slide.title;
+    lightboxCaption.textContent = slide.title + ' — ' + slide.caption;
+    thumbs.querySelectorAll('.thumb').forEach(function (thumb, thumbIndex) {
+      thumb.classList.toggle('active', thumbIndex === index);
+    });
+  }
+
+  function move(step) {
+    index = (index + step + slides.length) % slides.length;
+    render();
+  }
+
+  function openLightbox() {
+    lightbox.classList.add('open');
+    lightbox.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+    render();
+  }
+
+  function closeLightbox() {
+    lightbox.classList.remove('open');
+    lightbox.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+  }
+
+  slides.forEach(function (slide, slideIndex) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'thumb' + (slideIndex === 0 ? ' active' : '');
+    button.setAttribute('aria-label', slide.title);
+    const thumb = document.createElement('img');
+    thumb.src = slide.src;
+    thumb.alt = slide.title;
+    button.appendChild(thumb);
+    button.addEventListener('click', function () { index = slideIndex; render(); });
+    thumbs.appendChild(button);
+  });
+
+  document.getElementById('prevImage').addEventListener('click', function (event) { event.stopPropagation(); move(-1); });
+  document.getElementById('nextImage').addEventListener('click', function (event) { event.stopPropagation(); move(1); });
+  stage.addEventListener('click', function (event) {
+    if (event.target.closest('.carousel-arrow')) return;
+    openLightbox();
+  });
+  stage.addEventListener('touchstart', function (event) {
+    touchX = event.touches.length === 1 ? event.touches[0].clientX : null;
+  }, { passive: true });
+  stage.addEventListener('touchend', function (event) {
+    if (touchX === null || !event.changedTouches.length) { touchX = null; return; }
+    const delta = event.changedTouches[0].clientX - touchX;
+    touchX = null;
+    if (Math.abs(delta) > 42) move(delta < 0 ? 1 : -1);
+  });
+
+  document.getElementById('lightboxClose').addEventListener('click', closeLightbox);
+  document.getElementById('lightboxPrev').addEventListener('click', function (event) { event.stopPropagation(); move(-1); });
+  document.getElementById('lightboxNext').addEventListener('click', function (event) { event.stopPropagation(); move(1); });
+  lightbox.addEventListener('click', function (event) { if (event.target === lightbox) closeLightbox(); });
+  window.addEventListener('keydown', function (event) {
+    if (!lightbox.classList.contains('open')) return;
+    if (event.key === 'Escape') closeLightbox();
+    else if (event.key === 'ArrowLeft') move(-1);
+    else if (event.key === 'ArrowRight') move(1);
+  });
+
+  render();
 })();
 </script>
 </body>
