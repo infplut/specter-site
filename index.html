@@ -53,7 +53,11 @@ header{
 .nav{height:74px;display:flex;align-items:center;justify-content:space-between;gap:26px}
 .brand{display:flex;align-items:center;gap:12px;font-weight:750;letter-spacing:2.2px}
 .brand img{width:40px;height:40px;border-radius:11px;object-fit:cover;border:1px solid #ffffff1f;box-shadow:0 0 28px #ff6b2c44;transition:transform .3s ease,box-shadow .3s ease}
-.brand:hover img{transform:rotate(-6deg) scale(1.08);box-shadow:0 0 36px #ff6b2c66}
+.brand:hover img{animation:brandSwing 1.6s ease-in-out infinite;box-shadow:0 0 36px #ff6b2c66}
+@keyframes brandSwing{
+  0%,100%{transform:rotate(-8deg) scale(1.08)}
+  50%{transform:rotate(8deg) scale(1.08)}
+}
 .brand span{font-size:16px}
 nav{display:flex;gap:26px;color:#b4b4bd;font-size:13.5px}
 nav a{position:relative;padding:6px 0}
@@ -113,6 +117,7 @@ h1{
 .logo-shell img{
   display:block;width:100%;border-radius:27px;border:1px solid #ffffff26;
   box-shadow:0 42px 110px #000c, 0 0 70px #ff6b2c2e;
+  transform-style:preserve-3d;backface-visibility:visible;
   transition:transform .32s ease,filter .32s ease,box-shadow .32s ease;
 }
 .logo-shell:after{
@@ -123,13 +128,15 @@ h1{
 }
 .logo-shell:hover:after{transform:translateX(130%)}
 .logo-shell:hover img{
-  animation:logoFloat 2s ease-in-out infinite;
+  animation:logoSpin 2.8s ease-in-out infinite;
   filter:brightness(1.08);
   box-shadow:0 46px 120px #000d, 0 0 90px #ff6b2c55;
 }
-@keyframes logoFloat{
-  0%,100%{transform:translateY(0) scale(1.03)}
-  50%{transform:translateY(-6px) scale(1.055)}
+@keyframes logoSpin{
+  0%,100%{transform:translateY(0) rotateY(-16deg) scale(1.03)}
+  25%{transform:translateY(-4px) rotateY(0deg) scale(1.045)}
+  50%{transform:translateY(-6px) rotateY(16deg) scale(1.055)}
+  75%{transform:translateY(-4px) rotateY(0deg) scale(1.045)}
 }
 .logo-card{z-index:3}
 .logo-card{
@@ -244,6 +251,7 @@ footer{border-top:1px solid var(--line-soft);padding:26px 0 40px;color:#6e6e78;f
   .logo-shell{transition:none}
   .logo-shell:hover img{animation:none;transform:scale(1.03)}
   .logo-shell:after{display:none}
+  .brand:hover img{animation:none;transform:scale(1.05)}
 }
 </style>
 </head>
