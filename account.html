@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Личный кабинет — Specter</title>
+<meta name="description" content="Вход по ключу Specter: статус подписки, срок действия и обновления.">
+<link rel="icon" href="favicon.ico?v=9">
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#070708;--panel:#101012;--line:#242428;--line-soft:#1b1b1f;
+  --text:#f2f2f3;--muted:#9a9aa3;--dim:#6f6f78;
+  --orange:#ff6b2c;--orange-2:#ff9a5c;--orange-3:#ffb37e;
+  --green:#63e6a5;--red:#ff5f6d;--yellow:#ffd166;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;min-height:100vh;
+  background:
+    radial-gradient(900px 550px at 82% -8%, #ff6b2c18 0, transparent 60%),
+    radial-gradient(700px 500px at 8% 10%, #ff6b2c0d 0, transparent 55%),
+    linear-gradient(180deg,#080809 0,#070708 55%,#060607 100%);
+  color:var(--text);font:15px/1.6 "Segoe UI",Arial,sans-serif;
+}
+body:before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:linear-gradient(rgba(255,255,255,.028) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,.028) 1px,transparent 1px);
+  background-size:72px 72px;
+  mask-image:radial-gradient(circle at 50% 12%,#000 0,transparent 72%);
+}
+a{color:inherit;text-decoration:none}
+[hidden]{display:none!important}
+.wrap{width:min(980px,calc(100vw - 40px));margin:0 auto;position:relative;z-index:1}
+header{position:sticky;top:0;z-index:30;background:rgba(7,7,8,.78);backdrop-filter:blur(16px);border-bottom:1px solid var(--line-soft)}
+.nav{height:74px;display:flex;align-items:center;justify-content:space-between;gap:24px}
+.brand{display:flex;align-items:center;gap:12px;font-weight:750;letter-spacing:2.2px}
+.brand img{width:40px;height:40px;border-radius:11px;object-fit:cover;border:1px solid #ffffff1f;box-shadow:0 0 28px #ff6b2c44}
+.brand span{font-size:16px}
+nav{display:flex;gap:24px;color:#b4b4bd;font-size:13.5px}
+nav a:hover{color:#fff}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 20px;border-radius:11px;border:1px solid transparent;font-weight:650;font-size:14px;cursor:pointer;white-space:nowrap;transition:transform .2s ease,filter .2s ease,border-color .2s ease}
+.btn:hover{transform:translateY(-1px)}
+.btn-primary{background:linear-gradient(135deg,#ff7a3e,#ff5a1f);color:#140a05;box-shadow:0 12px 34px #ff6b2c33}
+.btn-primary:hover{filter:brightness(1.07)}
+.btn-ghost{background:#0d0d10;border-color:var(--line);color:#d8d8de}
+.btn-ghost:hover{border-color:#4a4a52;background:#121216}
+.btn-small{padding:9px 15px;font-size:13px}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+main{padding:54px 0 80px;position:relative;z-index:1}
+.account-head{margin-bottom:24px}
+.eyebrow{display:inline-flex;align-items:center;gap:9px;color:var(--orange-3);font-size:11.5px;font-weight:700;letter-spacing:2.8px;text-transform:uppercase;margin-bottom:12px}
+.eyebrow:before{content:"";width:6px;height:6px;border-radius:50%;background:var(--orange);box-shadow:0 0 14px var(--orange)}
+h1{margin:0;font-size:clamp(38px,6vw,58px);line-height:1.03;letter-spacing:-.5px}
+h2{margin:0 0 14px;font-size:18px}
+p{margin:0;color:#a7a7b0}
+.login-card{
+  max-width:620px;padding:28px;border:1px solid var(--line);border-radius:20px;
+  background:linear-gradient(180deg,#111114,#0c0c0f);box-shadow:0 30px 90px #0008;
+}
+.login-card p{margin:10px 0 22px;color:var(--muted);font-size:14px}
+label{display:block;margin-bottom:7px;color:#9898a2;font-size:12px}
+input{
+  width:100%;padding:13px 14px;border-radius:10px;border:1px solid #2b2b31;
+  background:#08080a;color:#f4f4f6;font:15px Consolas,monospace;outline:none;
+}
+input:focus{border-color:#ff6b2c99;box-shadow:0 0 0 3px #ff6b2c1f}
+.login-card .btn{width:100%;margin-top:14px}
+.error{padding:10px 12px;border-radius:9px;background:#2a1114;border:1px solid #71242b;color:#ffb3b8;font-size:13px;margin-top:12px}
+.note{margin-top:16px;color:#6f6f78;font-size:11.5px;line-height:1.5}
+.dashboard{display:grid;gap:18px}
+.dash-head{display:flex;align-items:end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.card{padding:18px;border:1px solid var(--line);border-radius:14px;background:#0d0d10}
+.card .label{font-size:10.5px;letter-spacing:1.4px;text-transform:uppercase;color:var(--dim);margin-bottom:7px}
+.card .big{font-size:22px;font-weight:700;color:#fff}
+.card .muted{font-size:12px;color:#898992;margin-top:4px}
+.mono{font-family:Consolas,monospace}
+.badge{display:inline-block;margin-top:9px;padding:3px 8px;border-radius:999px;font-size:10.5px;font-weight:650;background:#123324;color:#62e29b}
+.badge.suspended{background:#3a3015;color:#f0c45a}
+.badge.banned,.badge.expired{background:#3a1518;color:#ff8b91}
+.tabs{display:flex;gap:8px;border-bottom:1px solid var(--line-soft);padding-bottom:0}
+.tab{padding:11px 14px;border:0;background:transparent;color:#898992;font:inherit;cursor:pointer;border-bottom:2px solid transparent}
+.tab.active{color:#fff;border-bottom-color:var(--orange)}
+.panel{padding:20px;border:1px solid var(--line);border-radius:14px;background:#0d0d10}
+.rows{display:grid;gap:0;margin-top:8px}
+.rows>div{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:11px 0;border-bottom:1px solid #19191d}
+.rows>div:last-child{border-bottom:0}
+.rows span{color:#898992;font-size:13px}
+.rows b{color:#e8e8ed;font-size:13.5px;font-weight:600;text-align:right;word-break:break-word}
+.update-box{display:flex;align-items:center;gap:16px;padding:18px;border:1px dashed #3a3a42;border-radius:12px;margin-bottom:16px;background:#0a0a0d}
+.update-icon{width:46px;height:46px;border-radius:12px;background:#17110d;border:1px solid #3a2a21;color:var(--orange);display:grid;place-items:center;font-size:22px}
+.update-box h3{margin:0 0 4px;font-size:14.5px}
+.update-box p{margin:0;color:#898992;font-size:12.5px}
+.update-note{margin-top:12px;color:#6f6f78;font-size:11.5px}
+footer{border-top:1px solid var(--line-soft);padding:24px 0 34px;color:#6e6e78;font-size:12px}
+.footer-row{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+@media(max-width:760px){
+  nav{display:none}
+  .wrap{width:min(100% - 24px,980px)}
+  main{padding-top:34px}
+  .cards{grid-template-columns:1fr}
+  .login-card{padding:20px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="index.html"><img src="logo.png?v=9" alt="Specter"><span>SPECTER</span></a>
+    <nav>
+      <a href="index.html#features">Функции</a>
+      <a href="index.html#screens">Скриншоты</a>
+      <a href="index.html#how">Как получить</a>
+      <a href="account.html">Кабинет</a>
+    </nav>
+    <a class="btn btn-primary btn-small" href="https://funpay.com/users/7776085/" target="_blank" rel="noopener">Купить</a>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <div class="account-head">
+      <div class="eyebrow">Specter account</div>
+      <h1>Личный кабинет</h1>
+    </div>
+
+    <section class="login-card" id="loginCard">
+      <h2>Вход по ключу</h2>
+      <p>Введи ключ, который ты получил после покупки.</p>
+      <form id="loginForm">
+        <label for="keyInput">Лицензионный ключ</label>
+        <input id="keyInput" type="text" placeholder="SPECTER-XXXXX-XXXXX-XXXXX-XXXXX-XXXXX" autocomplete="off" spellcheck="false">
+        <button class="btn btn-primary" id="loginButton" type="submit">Войти</button>
+      </form>
+      <div class="error" id="loginError" hidden></div>
+      <div class="note">Ключ не сохраняется в браузере. После входа остаётся только временная сессия на 12 часов.</div>
+    </section>
+
+    <section class="dashboard" id="dashboard" hidden>
+      <div class="dash-head">
+        <div>
+          <div class="eyebrow">Ключ активен</div>
+          <h1>Твой Specter</h1>
+        </div>
+        <button class="btn btn-ghost btn-small" id="logoutButton" type="button">Выйти</button>
+      </div>
+
+      <div class="cards">
+        <div class="card">
+          <div class="label">Ключ</div>
+          <div class="big mono" id="keyHint">—</div>
+          <div class="badge" id="statusBadge">active</div>
+        </div>
+        <div class="card">
+          <div class="label">Подписка</div>
+          <div class="big" id="daysLeft">—</div>
+          <div class="muted" id="expiresAt">—</div>
+        </div>
+        <div class="card">
+          <div class="label">Привязано ПК</div>
+          <div class="big" id="machines">0</div>
+          <div class="muted">из <span id="maxMachines">1</span></div>
+        </div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab active" data-tab="account" type="button">Подписка</button>
+        <button class="tab" data-tab="updates" type="button">Обновления</button>
+      </div>
+
+      <div class="panel" id="tab-account">
+        <h2>Данные ключа</h2>
+        <div class="rows">
+          <div><span>Статус</span><b id="rowStatus">—</b></div>
+          <div><span>Истекает</span><b id="rowExpires">—</b></div>
+          <div><span>Осталось</span><b id="rowDays">—</b></div>
+          <div><span>Ключ</span><b class="mono" id="rowKey">—</b></div>
+          <div><span>HWID</span><b>Скрыт</b></div>
+        </div>
+        <p class="note">Сброс HWID делает продавец. Напиши ему ключ, если сменил ПК.</p>
+      </div>
+
+      <div class="panel" id="tab-updates" hidden>
+        <h2>Обновления</h2>
+        <div class="update-box">
+          <div class="update-icon">↓</div>
+          <div>
+            <h3 id="updateTitle">Новая версия пока не загружена</h3>
+            <p id="updateText">Когда выйдет обновление, здесь появится кнопка скачивания.</p>
+          </div>
+        </div>
+        <button class="btn btn-primary" id="downloadButton" type="button" disabled>Скачать новую версию</button>
+        <p class="update-note" id="updateNote">Проверка обновлений доступна после входа.</p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap footer-row">
+    <div>© 2026 Specter. Все права защищены.</div>
+    <div><a href="index.html">На главную</a> · <a href="account.html">Кабинет</a></div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  const API = 'https://specter-license.gyhd6149.workers.dev';
+  const TOKEN_KEY = 'specter_portal_token';
+  const loginCard = document.getElementById('loginCard');
+  const dashboard = document.getElementById('dashboard');
+  const loginForm = document.getElementById('loginForm');
+  const keyInput = document.getElementById('keyInput');
+  const loginButton = document.getElementById('loginButton');
+  const loginError = document.getElementById('loginError');
+
+  function token() { return sessionStorage.getItem(TOKEN_KEY) || ''; }
+  function setError(message) {
+    loginError.textContent = message || '';
+    loginError.hidden = !message;
+  }
+
+  async function request(path, options = {}) {
+    const headers = Object.assign({ Accept: 'application/json' }, options.headers || {});
+    if (options.body) headers['Content-Type'] = 'application/json';
+    const current = token();
+    if (current) headers.Authorization = 'Bearer ' + current;
+    const response = await fetch(API + path, Object.assign({}, options, { headers }));
+    let data = {};
+    try { data = await response.json(); } catch (error) { data = {}; }
+    if (!response.ok) {
+      const message = data.detail || data.error || 'Ошибка запроса';
+      const failure = new Error(message);
+      failure.status = response.status;
+      throw failure;
+    }
+    return data;
+  }
+
+  function formatDate(value) {
+    if (!value) return 'Бессрочно';
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? value : date.toLocaleDateString('ru-RU');
+  }
+
+  function render(license) {
+    loginCard.hidden = true;
+    dashboard.hidden = false;
+    setError('');
+    const keyHint = license.keyHint || '—';
+    const days = license.daysLeft;
+    const daysText = days === null ? 'Бессрочно' : (days === 0 ? 'Истекла' : days + ' дней');
+    const statusText = license.status === 'active' ? 'Активен' : license.status === 'suspended' ? 'Приостановлен' : license.status === 'banned' ? 'Забанен' : license.status;
+    document.getElementById('keyHint').textContent = keyHint;
+    document.getElementById('daysLeft').textContent = daysText;
+    document.getElementById('expiresAt').textContent = formatDate(license.expiresAt);
+    document.getElementById('machines').textContent = license.machines ?? 0;
+    document.getElementById('maxMachines').textContent = license.maxMachines ?? 1;
+    const badge = document.getElementById('statusBadge');
+    badge.textContent = statusText;
+    badge.className = 'badge ' + (license.status || '');
+    document.getElementById('rowStatus').textContent = statusText;
+    document.getElementById('rowExpires').textContent = formatDate(license.expiresAt);
+    document.getElementById('rowDays').textContent = daysText;
+    document.getElementById('rowKey').textContent = keyHint;
+  }
+
+  async function loadUpdate() {
+    try {
+      const data = await request('/v1/portal/update');
+      document.getElementById('updateTitle').textContent = data.version ? ('Версия ' + data.version) : 'Новая версия пока не загружена';
+      document.getElementById('updateText').textContent = data.notes || 'Когда выйдет обновление, здесь появится кнопка скачивания.';
+      const button = document.getElementById('downloadButton');
+      button.disabled = !data.available || !data.downloadUrl;
+      button.onclick = data.available && data.downloadUrl ? function () { window.location.href = data.downloadUrl; } : null;
+      document.getElementById('updateNote').textContent = data.available ? 'Обновление готово к скачиванию.' : 'Пока обновлений нет.';
+    } catch (error) {
+      document.getElementById('updateNote').textContent = error.message;
+    }
+  }
+
+  async function refresh() {
+    try {
+      const data = await request('/v1/portal/me');
+      render(data.license);
+      await loadUpdate();
+    } catch (error) {
+      sessionStorage.removeItem(TOKEN_KEY);
+      if (error.status === 401) setError('Сессия истекла. Войди по ключу заново.');
+      else setError(error.message);
+    }
+  }
+
+  loginForm.addEventListener('submit', async function (event) {
+    event.preventDefault();
+    const key = keyInput.value.trim();
+    if (!key) { setError('Введи ключ.'); return; }
+    setError('');
+    loginButton.disabled = true;
+    loginButton.textContent = 'Проверка...';
+    try {
+      const data = await request('/v1/portal/login', {
+        method: 'POST',
+        body: JSON.stringify({ key: key }),
+      });
+      sessionStorage.setItem(TOKEN_KEY, data.token);
+      keyInput.value = '';
+      render(data.license);
+      await loadUpdate();
+    } catch (error) {
+      setError(error.message);
+    } finally {
+      loginButton.disabled = false;
+      loginButton.textContent = 'Войти';
+    }
+  });
+
+  keyInput.addEventListener('input', function () {
+    const clean = keyInput.value.toUpperCase().replace(/[^A-Z0-9-]/g, '');
+    if (clean !== keyInput.value) keyInput.value = clean;
+  });
+
+  document.getElementById('logoutButton').addEventListener('click', function () {
+    sessionStorage.removeItem(TOKEN_KEY);
+    dashboard.hidden = true;
+    loginCard.hidden = false;
+    setError('');
+  });
+
+  document.querySelectorAll('.tab').forEach(function (tab) {
+    tab.addEventListener('click', function () {
+      document.querySelectorAll('.tab').forEach(function (item) { item.classList.toggle('active', item === tab); });
+      document.getElementById('tab-account').hidden = tab.dataset.tab !== 'account';
+      document.getElementById('tab-updates').hidden = tab.dataset.tab !== 'updates';
+    });
+  });
+
+  if (token()) refresh();
+})();
+</script>
+</body>
+</html>
