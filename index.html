@@ -52,7 +52,8 @@ header{
 }
 .nav{height:74px;display:flex;align-items:center;justify-content:space-between;gap:26px}
 .brand{display:flex;align-items:center;gap:12px;font-weight:750;letter-spacing:2.2px}
-.brand img{width:40px;height:40px;border-radius:11px;object-fit:cover;border:1px solid #ffffff1f;box-shadow:0 0 28px #ff6b2c44}
+.brand img{width:40px;height:40px;border-radius:11px;object-fit:cover;border:1px solid #ffffff1f;box-shadow:0 0 28px #ff6b2c44;transition:transform .3s ease,box-shadow .3s ease}
+.brand:hover img{transform:rotate(-6deg) scale(1.08);box-shadow:0 0 36px #ff6b2c66}
 .brand span{font-size:16px}
 nav{display:flex;gap:26px;color:#b4b4bd;font-size:13.5px}
 nav a{position:relative;padding:6px 0}
@@ -106,12 +107,31 @@ h1{
 .logo-shell:before{
   content:"";position:absolute;inset:-1px;border-radius:28px;
   background:linear-gradient(135deg,#ff6b2c99,#ff6b2c00 38%,#ff6b2c00 65%,#ff9a5c66);
-  z-index:-1;filter:blur(1px);
+  z-index:-1;filter:blur(1px);transition:filter .32s ease,opacity .32s ease;
 }
+.logo-shell:hover:before{filter:blur(6px);opacity:1}
 .logo-shell img{
   display:block;width:100%;border-radius:27px;border:1px solid #ffffff26;
   box-shadow:0 42px 110px #000c, 0 0 70px #ff6b2c2e;
+  transition:transform .32s ease,filter .32s ease,box-shadow .32s ease;
 }
+.logo-shell:after{
+  content:"";position:absolute;inset:0;border-radius:27px;z-index:1;pointer-events:none;
+  background:linear-gradient(115deg,transparent 28%,#ffffff26 48%,transparent 68%);
+  transform:translateX(-130%);transition:transform .75s ease;
+  mix-blend-mode:screen;
+}
+.logo-shell:hover:after{transform:translateX(130%)}
+.logo-shell:hover img{
+  animation:logoFloat 2s ease-in-out infinite;
+  filter:brightness(1.08);
+  box-shadow:0 46px 120px #000d, 0 0 90px #ff6b2c55;
+}
+@keyframes logoFloat{
+  0%,100%{transform:translateY(0) scale(1.03)}
+  50%{transform:translateY(-6px) scale(1.055)}
+}
+.logo-card{z-index:3}
 .logo-card{
   position:absolute;left:50%;bottom:-22px;transform:translateX(-50%);
   display:flex;align-items:center;gap:14px;white-space:nowrap;
@@ -222,6 +242,8 @@ footer{border-top:1px solid var(--line-soft);padding:26px 0 40px;color:#6e6e78;f
   html{scroll-behavior:auto}
   .reveal{opacity:1;transform:none;transition:none}
   .logo-shell{transition:none}
+  .logo-shell:hover img{animation:none;transform:scale(1.03)}
+  .logo-shell:after{display:none}
 }
 </style>
 </head>
@@ -363,12 +385,12 @@ footer{border-top:1px solid var(--line-soft);padding:26px 0 40px;color:#6e6e78;f
 
   if (shell && visual && !reduce) {
     let tx = 0, ty = 0, cx = 0, cy = 0;
-    window.addEventListener('pointermove', function (event) {
+    visual.addEventListener('pointermove', function (event) {
       const rect = visual.getBoundingClientRect();
       tx = Math.max(-1, Math.min(1, (event.clientX - (rect.left + rect.width / 2)) / Math.max(1, rect.width / 2)));
       ty = Math.max(-1, Math.min(1, (event.clientY - (rect.top + rect.height / 2)) / Math.max(1, rect.height / 2)));
     }, { passive: true });
-    window.addEventListener('pointerleave', function () { tx = ty = 0; });
+    visual.addEventListener('pointerleave', function () { tx = ty = 0; });
     (function loop() {
       cx += (tx - cx) * 0.08;
       cy += (ty - cy) * 0.08;
