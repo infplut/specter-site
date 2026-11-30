@@ -267,15 +267,49 @@ footer{border-top:1px solid var(--line-soft);padding:24px 0 34px;color:#6e6e78;f
     document.getElementById('rowKey').textContent = keyHint;
   }
 
+  async function downloadUpdate(button) {
+    const label = button.textContent;
+    button.disabled = true;
+    button.textContent = 'Скачивание...';
+    try {
+      const response = await fetch(API + '/v1/portal/download', {
+        headers: { Authorization: 'Bearer ' + token(), Accept: 'application/zip' },
+      });
+      if (!response.ok) {
+        let data = {};
+        try { data = await response.json(); } catch (error) { data = {}; }
+        throw new Error(data.detail || data.error || 'Не удалось скачать файл');
+      }
+      const blob = await response.blob();
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'Specter-1.0.1.zip';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+      document.getElementById('updateNote').textContent = 'Скачивание началось.';
+    } catch (error) {
+      document.getElementById('updateNote').textContent = error.message;
+    } finally {
+      button.disabled = false;
+      button.textContent = label;
+    }
+  }
+
   async function loadUpdate() {
     try {
       const data = await request('/v1/portal/update');
       document.getElementById('updateTitle').textContent = data.version ? ('Версия ' + data.version) : 'Новая версия пока не загружена';
       document.getElementById('updateText').textContent = data.notes || 'Когда выйдет обновление, здесь появится кнопка скачивания.';
       const button = document.getElementById('downloadButton');
-      button.disabled = !data.available || !data.downloadUrl;
-      button.onclick = data.available && data.downloadUrl ? function () { window.location.href = data.downloadUrl; } : null;
-      document.getElementById('updateNote').textContent = data.available ? 'Обновление готово к скачиванию.' : 'Пока обновлений нет.';
+      const size = data.size ? ' · ' + (data.size / 1048576).toFixed(1) + ' МБ' : '';
+      button.disabled = !data.available;
+      button.onclick = data.available ? function () { downloadUpdate(button); } : null;
+      document.getElementById('updateNote').textContent = data.available
+        ? 'Доступна версия ' + (data.version || '') + size + '. Файл доступен только после входа по ключу.'
+        : 'Пока обновлений нет.';
     } catch (error) {
       document.getElementById('updateNote').textContent = error.message;
     }
