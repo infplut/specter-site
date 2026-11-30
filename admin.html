@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Specter Admin</title>
+<link rel="icon" href="favicon.ico?v=9">
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#070708;--panel:#101012;--line:#242428;--line-soft:#1b1b1f;
+  --text:#f2f2f3;--muted:#9a9aa3;--dim:#6f6f78;
+  --orange:#ff6b2c;--orange-2:#ff9a5c;--orange-3:#ffb37e;
+  --green:#63e6a5;--red:#ff5f6d;--yellow:#ffd166;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;min-height:100vh;
+  background:
+    radial-gradient(800px 500px at 85% -8%, #ff6b2c18 0, transparent 60%),
+    linear-gradient(180deg,#080809 0,#070708 60%,#060607 100%);
+  color:var(--text);font:14px/1.5 "Segoe UI",Arial,sans-serif;
+}
+body:before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);
+  background-size:70px 70px;mask-image:radial-gradient(circle at 50% 10%,#000 0,transparent 70%);
+}
+[hidden]{display:none!important}
+a{color:inherit;text-decoration:none}
+.wrap{width:min(1240px,calc(100vw - 36px));margin:0 auto;position:relative;z-index:1}
+header{position:sticky;top:0;z-index:20;background:rgba(7,7,8,.8);backdrop-filter:blur(14px);border-bottom:1px solid var(--line-soft)}
+.nav{height:68px;display:flex;align-items:center;justify-content:space-between;gap:18px}
+.brand{display:flex;align-items:center;gap:11px;font-weight:750;letter-spacing:2px}
+.brand img{width:36px;height:36px;border-radius:9px;object-fit:cover;border:1px solid #ffffff1f}
+.brand span{font-size:15px}
+.brand em{font-style:normal;font-size:10px;letter-spacing:1.6px;color:var(--orange-3);border:1px solid #4b3428;background:#17110d;padding:3px 7px;border-radius:6px;margin-left:2px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:10px 16px;border-radius:9px;border:1px solid transparent;font-weight:600;font-size:13px;cursor:pointer;white-space:nowrap;transition:filter .2s,background .2s,border-color .2s}
+.btn:hover{filter:brightness(1.08)}
+.btn-primary{background:linear-gradient(135deg,#ff7a3e,#ff5a1f);color:#140a05}
+.btn-ghost{background:#0d0d10;border-color:var(--line);color:#d8d8de}
+.btn-ghost:hover{background:#141418;border-color:#4a4a52}
+.btn-danger{background:#7a252b;color:#ffd8da}
+.btn-danger:hover{background:#943039}
+.btn:disabled{opacity:.45;cursor:not-allowed;filter:none}
+main{padding:38px 0 70px}
+.eyebrow{color:var(--orange-3);font-size:10.5px;font-weight:700;letter-spacing:2.4px;text-transform:uppercase;margin-bottom:9px}
+h1{margin:0;font-size:32px;letter-spacing:-.3px}
+h2{margin:0 0 15px;font-size:16px}
+p{margin:0;color:var(--muted)}
+.login-card{max-width:430px;margin:70px auto 0;padding:28px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(180deg,#111114,#0c0c0f);box-shadow:0 30px 90px #0009}
+.login-card h1{font-size:28px}
+.login-card p{margin:9px 0 20px;font-size:13px;color:var(--muted)}
+label{display:block;margin-bottom:7px;color:#9898a2;font-size:11.5px}
+input{width:100%;padding:11px 12px;border-radius:9px;border:1px solid #2b2b31;background:#08080a;color:#f4f4f6;font:14px "Segoe UI",Arial,sans-serif;outline:none}
+input:focus{border-color:#ff6b2c99;box-shadow:0 0 0 3px #ff6b2c1f}
+.login-card .btn{width:100%;margin-top:14px}
+.error{padding:10px 12px;border-radius:8px;background:#2a1114;border:1px solid #71242b;color:#ffb3b8;font-size:12.5px;margin-top:12px}
+.dash-head{display:flex;align-items:end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:11px;margin-bottom:18px}
+.card{padding:15px;border:1px solid var(--line);border-radius:12px;background:#0d0d10}
+.card .label{font-size:10px;letter-spacing:1.2px;text-transform:uppercase;color:var(--dim);margin-bottom:5px}
+.card .value{font-size:22px;font-weight:700;color:#fff}
+.panel{padding:17px;border:1px solid var(--line);border-radius:13px;background:#0d0d10;margin-bottom:16px}
+.create{display:grid;grid-template-columns:95px 130px 120px 1fr auto;gap:9px;align-items:end}
+.create label{display:flex;flex-direction:column;gap:4px;color:#8f8f99;font-size:10.5px}
+.create input{font-size:12.5px;padding:9px 10px}
+.create .btn{padding:9px 14px;height:36px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:900px}
+th,td{padding:9px 8px;text-align:left;border-bottom:1px solid #1a1a1e;font-size:12.5px;vertical-align:middle}
+th{color:#777782;font-size:10px;letter-spacing:1px;text-transform:uppercase;font-weight:600}
+tr:hover td{background:#0b0b0e}
+.mono{font-family:Consolas,monospace;font-size:12px}
+.key-text{color:#b9f5d1;user-select:all}
+.copy{padding:3px 6px!important;font-size:10.5px!important;margin-left:5px}
+.badge{display:inline-block;padding:2px 7px;border-radius:999px;font-size:10px;font-weight:650;background:#123324;color:#62e29b}
+.badge.suspended{background:#3a3015;color:#f0c45a}
+.badge.banned{background:#3a1518;color:#ff8b91}
+.actions{display:flex;gap:4px;flex-wrap:wrap}
+.actions .btn{padding:5px 7px;font-size:10.5px;border-radius:6px}
+.created{border:1px solid #2b6d49;background:#0d1d16;border-radius:10px;padding:13px;margin-bottom:15px}
+.created strong{display:block;margin-bottom:7px;font-size:12.5px;color:#a9f5c8}
+.created code{display:block;padding:7px 9px;margin:5px 0;background:#07100b;border:1px solid #1d4a33;border-radius:6px;color:#a9f5c8;font:12.5px Consolas,monospace;user-select:all}
+.notice{color:#6f6f78;font-size:11px;margin-top:10px}
+footer{border-top:1px solid var(--line-soft);padding:20px 0 30px;color:#666670;font-size:11px}
+@media(max-width:900px){
+  .cards{grid-template-columns:1fr 1fr}
+  .create{grid-template-columns:1fr 1fr}
+  .create .btn{grid-column:span 2}
+}
+@media(max-width:600px){
+  .wrap{width:min(100% - 20px,1240px)}
+  .cards{grid-template-columns:1fr}
+  .create{grid-template-columns:1fr}
+  .create .btn{grid-column:auto}
+  .login-card{margin-top:30px;padding:20px}
+  .dash-head h1{font-size:26px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="index.html"><img src="logo.png?v=9" alt="Specter"><span>SPECTER</span><em>ADMIN</em></a>
+    <div style="display:flex;gap:8px" id="topActions">
+      <a class="btn btn-ghost" href="index.html">На сайт</a>
+      <button class="btn btn-ghost" id="logoutTop" type="button" hidden>Выйти</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <section class="login-card" id="loginCard">
+      <div class="eyebrow">Protected area</div>
+      <h1>Админ-панель</h1>
+      <p>Вход только по паролю. После входа доступны ключи, HWID и баны.</p>
+      <form id="loginForm">
+        <label for="password">Пароль</label>
+        <input id="password" type="password" autocomplete="current-password" placeholder="Пароль администратора">
+        <button class="btn btn-primary" id="loginButton" type="submit">Войти</button>
+      </form>
+      <div class="error" id="loginError" hidden></div>
+      <div class="notice">Пароль не сохраняется. Сессия живёт 4 часа.</div>
+    </section>
+
+    <section id="dashboard" hidden>
+      <div class="dash-head">
+        <div><div class="eyebrow">Specter admin</div><h1>Ключи</h1></div>
+      </div>
+
+      <div class="cards">
+        <div class="card"><div class="label">Всего</div><div class="value" id="statTotal">0</div></div>
+        <div class="card"><div class="label">Активных</div><div class="value" id="statActive">0</div></div>
+        <div class="card"><div class="label">Бан / пауза</div><div class="value" id="statBlocked">0</div></div>
+        <div class="card"><div class="label">Привязано ПК</div><div class="value" id="statMachines">0</div></div>
+      </div>
+
+      <div class="panel">
+        <h2>Создать ключи</h2>
+        <form class="create" id="createForm">
+          <label>Количество<input id="count" type="number" min="1" max="100" value="1"></label>
+          <label>Дней (0 = навсегда)<input id="days" type="number" min="0" max="3650" value="30"></label>
+          <label>ПК на ключ<input id="maxMachines" type="number" min="1" max="10" value="1"></label>
+          <label>Заметка<input id="note" maxlength="120" placeholder="клиент / funpay"></label>
+          <button class="btn btn-primary" type="submit">Создать</button>
+        </form>
+        <div class="notice">Ключ показывается в таблице. Для старых ключей без шифрованной копии полный ключ недоступен.</div>
+      </div>
+
+      <div class="created" id="createdBox" hidden>
+        <strong>Новые ключи — сохрани:</strong>
+        <div id="createdList"></div>
+      </div>
+
+      <div class="panel">
+        <h2 style="display:flex;justify-content:space-between;align-items:center">Список ключей <button class="btn btn-ghost" id="refresh" type="button" style="padding:6px 10px;font-size:11px">Обновить</button></h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Ключ</th><th>Статус</th><th>Истекает</th><th>ПК</th><th>Заметка</th><th>Действия</th></tr></thead>
+            <tbody id="keysBody"><tr><td colspan="6" class="notice">Загрузка...</td></tr></tbody>
+          </table>
+        </div>
+        <div class="error" id="dashboardError" hidden></div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap" style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap">
+    <div>© 2026 Specter Admin</div>
+    <div>Доступ только по паролю</div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  const API = 'https://specter-license.gyhd6149.workers.dev';
+  const TOKEN_KEY = 'specter_admin_token';
+  const loginCard = document.getElementById('loginCard');
+  const dashboard = document.getElementById('dashboard');
+  const loginForm = document.getElementById('loginForm');
+  const password = document.getElementById('password');
+  const loginButton = document.getElementById('loginButton');
+  const loginError = document.getElementById('loginError');
+  const dashboardError = document.getElementById('dashboardError');
+  const keysBody = document.getElementById('keysBody');
+
+  function token() { return sessionStorage.getItem(TOKEN_KEY) || ''; }
+  function showLogin(message) {
+    sessionStorage.removeItem(TOKEN_KEY);
+    dashboard.hidden = true;
+    loginCard.hidden = false;
+    document.getElementById('logoutTop').hidden = true;
+    if (message) { loginError.textContent = message; loginError.hidden = false; }
+  }
+  function showError(id, message) {
+    const element = document.getElementById(id);
+    element.textContent = message || '';
+    element.hidden = !message;
+  }
+  function formatKey(value) {
+    const text = String(value || '').trim().toUpperCase();
+    if (/^[A-Z0-9]{25}$/.test(text)) {
+      return 'SPECTER-' + text.slice(0,5) + '-' + text.slice(5,10) + '-' + text.slice(10,15) + '-' + text.slice(15,20) + '-' + text.slice(20);
+    }
+    return String(value || '');
+  }
+  function formatDate(value) {
+    if (!value) return 'навсегда';
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? value : date.toLocaleDateString('ru-RU');
+  }
+  function statusText(status) {
+    return status === 'active' ? 'active' : status === 'banned' ? 'banned' : status === 'suspended' ? 'suspended' : status;
+  }
+  async function api(path, options = {}) {
+    const headers = Object.assign({ Accept: 'application/json' }, options.headers || {});
+    if (options.body) headers['Content-Type'] = 'application/json';
+    const current = token();
+    if (current) headers.Authorization = 'Bearer ' + current;
+    const response = await fetch(API + path, Object.assign({}, options, { headers }));
+    let data = {};
+    try { data = await response.json(); } catch (error) { data = {}; }
+    if (!response.ok) {
+      const failure = new Error(data.detail || data.error || 'Ошибка запроса');
+      failure.status = response.status;
+      throw failure;
+    }
+    return data;
+  }
+
+  function copyValue(value) {
+    if (navigator.clipboard) return navigator.clipboard.writeText(value);
+    const area = document.createElement('textarea');
+    area.value = value; document.body.appendChild(area); area.select();
+    document.execCommand('copy'); area.remove();
+  }
+
+  function render(keys) {
+    const total = keys.length;
+    const active = keys.filter(function (key) { return key.status === 'active'; }).length;
+    const blocked = keys.filter(function (key) { return key.status !== 'active'; }).length;
+    const machines = keys.reduce(function (sum, key) { return sum + Number(key.machines || 0); }, 0);
+    document.getElementById('statTotal').textContent = total;
+    document.getElementById('statActive').textContent = active;
+    document.getElementById('statBlocked').textContent = blocked;
+    document.getElementById('statMachines').textContent = machines;
+    keysBody.textContent = '';
+    if (!keys.length) {
+      const row = document.createElement('tr');
+      const cell = document.createElement('td');
+      cell.colSpan = 6; cell.className = 'notice'; cell.textContent = 'Ключей пока нет.';
+      row.appendChild(cell); keysBody.appendChild(row); return;
+    }
+    keys.forEach(function (key) {
+      const row = document.createElement('tr');
+      const keyCell = document.createElement('td');
+      const keyText = document.createElement('span');
+      keyText.className = 'mono key-text';
+      if (key.key) {
+        const formatted = formatKey(key.key);
+        keyText.textContent = formatted;
+        const copy = document.createElement('button');
+        copy.className = 'btn btn-ghost copy'; copy.type = 'button'; copy.textContent = 'copy';
+        copy.addEventListener('click', function () { copyValue(formatted); copy.textContent = 'ok'; setTimeout(function () { copy.textContent = 'copy'; }, 1000); });
+        keyCell.appendChild(keyText); keyCell.appendChild(copy);
+      } else {
+        keyText.textContent = key.key_hint || '—';
+        const hidden = document.createElement('div');
+        hidden.className = 'notice'; hidden.textContent = 'полный ключ недоступен';
+        keyCell.appendChild(keyText); keyCell.appendChild(hidden);
+      }
+      const idLine = document.createElement('div');
+      idLine.className = 'notice'; idLine.textContent = 'ID: ' + key.id;
+      keyCell.appendChild(idLine);
+      row.appendChild(keyCell);
+
+      const statusCell = document.createElement('td');
+      const badge = document.createElement('span');
+      badge.className = 'badge ' + (key.status || '');
+      badge.textContent = statusText(key.status);
+      statusCell.appendChild(badge); row.appendChild(statusCell);
+
+      const expiresCell = document.createElement('td');
+      expiresCell.className = 'mono'; expiresCell.textContent = formatDate(key.expires_at); row.appendChild(expiresCell);
+
+      const machinesCell = document.createElement('td');
+      machinesCell.textContent = String(key.machines ?? 0); row.appendChild(machinesCell);
+
+      const noteCell = document.createElement('td');
+      noteCell.textContent = key.note || ''; row.appendChild(noteCell);
+
+      const actionCell = document.createElement('td');
+      const actions = document.createElement('div'); actions.className = 'actions';
+      actionCell.appendChild(actions);
+      function actionButton(label, action, danger) {
+        const button = document.createElement('button');
+        button.className = 'btn ' + (danger ? 'btn-danger' : 'btn-ghost');
+        button.type = 'button'; button.textContent = label;
+        button.addEventListener('click', async function () {
+          if ((action === 'delete' || action === 'reset') && !confirm(action === 'delete' ? 'Удалить ключ полностью?' : 'Сбросить HWID?')) return;
+          button.disabled = true;
+          try { await api('/admin/keys/' + key.id + '/' + action, { method: 'POST' }); await loadKeys(); }
+          catch (error) { showError('dashboardError', error.message); }
+          finally { button.disabled = false; }
+        });
+        actions.appendChild(button);
+      }
+      actionButton('Сброс HWID', 'reset', false);
+      if (key.status === 'banned' || key.status === 'suspended') actionButton('Разбан', 'activate', false);
+      else actionButton('Бан', 'ban', true);
+      actionButton('Удалить', 'delete', true);
+      row.appendChild(actionCell);
+      keysBody.appendChild(row);
+    });
+  }
+
+  async function loadKeys() {
+    showError('dashboardError', '');
+    try {
+      const data = await api('/admin/keys');
+      render(data.keys || []);
+    } catch (error) {
+      if (error.status === 401) { showLogin('Сессия истекла. Войди заново.'); return; }
+      showError('dashboardError', error.message);
+    }
+  }
+
+  loginForm.addEventListener('submit', async function (event) {
+    event.preventDefault();
+    const value = password.value;
+    if (!value) { showError('loginError', 'Введи пароль.'); return; }
+    showError('loginError', '');
+    loginButton.disabled = true; loginButton.textContent = 'Проверка...';
+    try {
+      const data = await api('/admin/login', { method: 'POST', body: JSON.stringify({ password: value }) });
+      sessionStorage.setItem(TOKEN_KEY, data.token);
+      password.value = '';
+      loginCard.hidden = true;
+      dashboard.hidden = false;
+      document.getElementById('logoutTop').hidden = false;
+      await loadKeys();
+    } catch (error) {
+      showError('loginError', error.message);
+    } finally {
+      loginButton.disabled = false; loginButton.textContent = 'Войти';
+    }
+  });
+
+  document.getElementById('logoutTop').addEventListener('click', function () { showLogin(''); });
+  document.getElementById('refresh').addEventListener('click', loadKeys);
+
+  document.getElementById('createForm').addEventListener('submit', async function (event) {
+    event.preventDefault();
+    const button = event.submitter || event.target.querySelector('button[type="submit"]');
+    button.disabled = true;
+    try {
+      const data = await api('/admin/keys', {
+        method: 'POST',
+        body: JSON.stringify({
+          count: Number(document.getElementById('count').value),
+          days: Number(document.getElementById('days').value),
+          maxMachines: Number(document.getElementById('maxMachines').value),
+          note: document.getElementById('note').value,
+        }),
+      });
+      const box = document.getElementById('createdBox');
+      const list = document.getElementById('createdList');
+      list.textContent = '';
+      (data.keys || []).forEach(function (item) {
+        const code = document.createElement('code');
+        code.textContent = formatKey(item.key);
+        const copy = document.createElement('button');
+        copy.className = 'btn btn-ghost copy'; copy.type = 'button'; copy.textContent = 'copy';
+        copy.addEventListener('click', function () { copyValue(formatKey(item.key)); copy.textContent = 'ok'; setTimeout(function () { copy.textContent = 'copy'; }, 1000); });
+        const line = document.createElement('div');
+        line.appendChild(code); line.appendChild(copy);
+        list.appendChild(line);
+      });
+      box.hidden = false;
+      document.getElementById('note').value = '';
+      await loadKeys();
+    } catch (error) {
+      showError('dashboardError', error.message);
+    } finally {
+      button.disabled = false;
+    }
+  });
+
+  if (token()) {
+    loginCard.hidden = true;
+    dashboard.hidden = false;
+    document.getElementById('logoutTop').hidden = false;
+    loadKeys();
+  }
+})();
+</script>
+</body>
+</html>
