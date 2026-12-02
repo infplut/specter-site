@@ -353,15 +353,15 @@ footer{border-top:1px solid var(--line-soft);padding:26px 0 40px;color:#6e6e78;f
         <p>Основные модули и настройки. Полный список команд и параметров — в меню клиента.</p>
       </div>
       <div class="feature-grid">
-        <article class="feature reveal"><h3>Aimbot</h3><ul><li>Memory / Mouse</li><li>FOV и плавность</li><li>Выбор части тела</li><li>Triggerbot</li><li>Hitbox expander</li><li>Target HUD</li></ul></article>
-        <article class="feature reveal"><h3>Silent Aim</h3><ul><li>Выбор цели</li><li>FOV</li><li>Tool FOV</li><li>Статус и слоты</li></ul></article>
-        <article class="feature reveal"><h3>ESP</h3><ul><li>Boxes и Skeleton</li><li>Head dot</li><li>Health</li><li>Name / Distance / Item</li><li>Tracers и стрелки</li><li>Chams</li><li>Preview и редактор</li></ul></article>
-        <article class="feature reveal"><h3>Movement</h3><ul><li>Speed</li><li>Jump power</li><li>Infinite jump</li><li>Anti-fling</li><li>Noclip</li><li>Flight</li><li>Jump visuals</li></ul></article>
-        <article class="feature reveal"><h3>World</h3><ul><li>Camera FOV</li><li>Ambient / lighting</li><li>Fog и Bloom</li><li>Brightness / Exposure</li><li>Время</li><li>Waypoints</li><li>Sky tint и particles</li><li>World chams / skybox</li></ul></article>
-        <article class="feature reveal"><h3>Visuals</h3><ul><li>China hat и trails</li><li>Hit bubbles / marker</li><li>Halo, top hat, crown</li><li>Horns и helmet</li><li>Aura и orbit orbs</li><li>Wave, crosshair</li><li>Kill banner и vignette</li></ul></article>
-        <article class="feature reveal"><h3>HUD</h3><ul><li>Watermark</li><li>Bind list</li><li>Target HUD</li><li>FPS</li><li>Media HUD</li></ul></article>
-        <article class="feature reveal"><h3>Players / Utility</h3><ul><li>Список игроков</li><li>Spectate</li><li>Teleport to player</li><li>Explorer и выбор моделей</li><li>Configs и темы</li></ul></article>
-        <article class="feature reveal"><h3>Доступ</h3><ul><li>Ключ + HWID</li><li>1 ПК на ключ</li><li>Сброс HWID</li><li>Бан / разбан</li><li>Серверная проверка</li></ul></article>
+        <article class="feature reveal"><h3>Aim</h3><ul><li>Aimbot: Memory / Camera и Mouse</li><li>FOV, smoothing, max distance</li><li>Target part: Head / Body / Legs / Closest</li><li>Target filter: Cursor и Distance</li><li>Активация Hold / Toggle / Always</li><li>Team check и Visible check</li><li>Auto fire</li><li>Triggerbot с задержкой и временем клика</li><li>Hitbox expander + Show</li></ul></article>
+        <article class="feature reveal"><h3>Silent Aim</h3><ul><li>Sticky aim</li><li>FOV radius</li><li>Limit by FOV</li><li>Team / Visible check</li><li>Auto fire</li><li>Tool FOV: Double Barrel, Tactical Shotgun, Revolver</li></ul></article>
+        <article class="feature reveal"><h3>ESP</h3><ul><li>Boxes, Skeleton, Head dot</li><li>Name, Distance, Equipped item</li><li>Health bar и Health text (HP)</li><li>Team colors и название команды</li><li>Tracers и Direction arrows</li><li>Chams с пресетами (Red, Green, Blue, Orange, White, Rainbow, Custom)</li><li>Render distance до 30000</li><li>ESP preview</li><li>Text gradient, background и свои цвета</li></ul></article>
+        <article class="feature reveal"><h3>Movement</h3><ul><li>Speed и Walk speed</li><li>Jump power и Jump amount</li><li>Noclip</li><li>Return after death</li><li>Fly со скоростью</li><li>Активация Hold / Toggle / Always</li><li>Anti-fling</li></ul></article>
+        <article class="feature reveal"><h3>World</h3><ul><li>Camera FOV</li><li>Brightness и Exposure</li><li>Local time</li><li>World particles и Particle count</li><li>Wave effect и Crosshair</li><li>Player aura и Orbit orbs</li><li>Cosmetics: Halo, Top hat, Crown, Horns, Helmet</li><li>All players / Self / Scale</li></ul></article>
+        <article class="feature reveal"><h3>Players</h3><ul><li>Список игроков сервера</li><li>Spectate</li><li>Teleport to player</li><li>Fling</li><li>Stop</li><li>Статус выбранного действия</li></ul></article>
+        <article class="feature reveal"><h3>Explorer</h3><ul><li>Dex-дерево Workspace</li><li>Ленивая загрузка детей по «+»</li><li>Address, Name, ClassName</li><li>Position и Velocity для Part</li><li>Refresh дерева</li></ul></article>
+        <article class="feature reveal"><h3>HUD</h3><ul><li>Bind list: только включённые модули</li><li>Подсветка активного бинда</li><li>FPS HUD и масштаб</li><li>Media HUD</li><li>Watermark</li></ul></article>
+        <article class="feature reveal"><h3>Доступ</h3><ul><li>Вход по ключу</li><li>Привязка к HWID</li><li>Лимит ПК на ключ</li><li>Срок действия ключа</li><li>Бан и приостановка</li><li>Скачивание обновлений в кабинете</li><li>Автообновление оффсетов</li></ul></article>
       </div>
     </section>
 
@@ -481,11 +481,16 @@ footer{border-top:1px solid var(--line-soft);padding:26px 0 40px;color:#6e6e78;f
 <script>
 (function () {
   const slides = [
-    { src: 'showcase.jpg?v=13', title: 'Showcase', caption: 'HUD, watermark, Bind list и ESP в игре' },
-    { src: 'aim.png?v=13', title: 'Aimbot', caption: 'Aimbot, Triggerbot и Hitbox expander' },
-    { src: 'esp.png?v=13', title: 'ESP', caption: 'ESP preview, Boxes, Skeleton и Chams' },
-    { src: 'movement.png?v=13', title: 'Movement', caption: 'Speed, Noclip, Flight и Infinite jump' },
-    { src: 'players.png?v=13', title: 'Players', caption: 'Список игроков, Spectate и Teleport' }
+    { src: 'showcase.jpg?v=20', title: 'Showcase', caption: 'HUD, watermark, bind list и ESP в игре' },
+    { src: 'aim.jpg?v=20', title: 'Aim', caption: 'Aimbot, Triggerbot, Hitbox expander и Auto fire' },
+    { src: 'silent.jpg?v=20', title: 'Silent', caption: 'Silent Aim, FOV, Tool FOV и Auto fire' },
+    { src: 'esp.jpg?v=20', title: 'ESP', caption: 'Boxes, Skeleton, Tracers, Chams и HP над игроком' },
+    { src: 'movement.jpg?v=20', title: 'Movement', caption: 'Speed, Noclip, Flight и Return after death' },
+    { src: 'world.jpg?v=20', title: 'World', caption: 'Camera FOV, Brightness, Time, Particles и Cosmetics' },
+    { src: 'players.jpg?v=20', title: 'Players', caption: 'Список игроков, Spectate, Teleport и Fling' },
+    { src: 'explorer.jpg?v=20', title: 'Explorer', caption: 'Dex-дерево Workspace и свойства объектов' },
+    { src: 'hud.jpg?v=20', title: 'HUD', caption: 'Bind list, FPS HUD, Media HUD и Watermark' },
+    { src: 'settings.jpg?v=20', title: 'Settings', caption: 'Клавиши меню, масштаб, VSync и выгрузка' }
   ];
   const stage = document.getElementById('carouselStage');
   const image = document.getElementById('carouselImage');
