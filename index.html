@@ -372,7 +372,7 @@ footer{border-top:1px solid var(--line-soft);padding:26px 0 40px;color:#6e6e78;f
       </div>
       <div class="carousel reveal" id="gallery">
         <div class="carousel-stage" id="carouselStage">
-          <img id="carouselImage" src="showcase.jpg?v=13" alt="Specter showcase">
+          <img id="carouselImage" src="showcase.jpg?v=21" alt="Specter showcase">
           <button class="carousel-arrow prev" id="prevImage" type="button" aria-label="Назад">‹</button>
           <button class="carousel-arrow next" id="nextImage" type="button" aria-label="Вперёд">›</button>
           <div class="carousel-info"><strong id="carouselTitle">Showcase</strong><span id="carouselCaption">HUD, watermark, Bind list и ESP в игре</span></div>
@@ -383,7 +383,7 @@ footer{border-top:1px solid var(--line-soft);padding:26px 0 40px;color:#6e6e78;f
       <div class="lightbox" id="lightbox" aria-hidden="true">
         <button class="lightbox-close" id="lightboxClose" type="button" aria-label="Закрыть">×</button>
         <button class="lightbox-arrow prev" id="lightboxPrev" type="button" aria-label="Назад">‹</button>
-        <img id="lightboxImage" src="showcase.jpg?v=13" alt="Specter">
+        <img id="lightboxImage" src="showcase.jpg?v=21" alt="Specter">
         <button class="lightbox-arrow next" id="lightboxNext" type="button" aria-label="Вперёд">›</button>
         <div class="lightbox-caption" id="lightboxCaption">Showcase</div>
       </div>
@@ -481,16 +481,14 @@ footer{border-top:1px solid var(--line-soft);padding:26px 0 40px;color:#6e6e78;f
 <script>
 (function () {
   const slides = [
-    { src: 'showcase.jpg?v=20', title: 'Showcase', caption: 'HUD, watermark, bind list и ESP в игре' },
-    { src: 'aim.jpg?v=20', title: 'Aim', caption: 'Aimbot, Triggerbot, Hitbox expander и Auto fire' },
-    { src: 'silent.jpg?v=20', title: 'Silent', caption: 'Silent Aim, FOV, Tool FOV и Auto fire' },
-    { src: 'esp.jpg?v=20', title: 'ESP', caption: 'Boxes, Skeleton, Tracers, Chams и HP над игроком' },
-    { src: 'movement.jpg?v=20', title: 'Movement', caption: 'Speed, Noclip, Flight и Return after death' },
-    { src: 'world.jpg?v=20', title: 'World', caption: 'Camera FOV, Brightness, Time, Particles и Cosmetics' },
-    { src: 'players.jpg?v=20', title: 'Players', caption: 'Список игроков, Spectate, Teleport и Fling' },
-    { src: 'explorer.jpg?v=20', title: 'Explorer', caption: 'Dex-дерево Workspace и свойства объектов' },
-    { src: 'hud.jpg?v=20', title: 'HUD', caption: 'Bind list, FPS HUD, Media HUD и Watermark' },
-    { src: 'settings.jpg?v=20', title: 'Settings', caption: 'Клавиши меню, масштаб, VSync и выгрузка' }
+    { src: 'showcase.jpg?v=21', title: 'Showcase', caption: 'HUD, watermark, bind list и ESP в игре' },
+    { src: 'silent.jpg?v=21', title: 'Silent', caption: 'Silent Aim, FOV, Tool FOV и Auto fire' },
+    { src: 'esp.jpg?v=21', title: 'ESP', caption: 'Boxes, Skeleton, Tracers, Chams и HP над игроком' },
+    { src: 'movement.jpg?v=21', title: 'Movement', caption: 'Speed, Noclip, Flight и Return after death' },
+    { src: 'world.jpg?v=21', title: 'World', caption: 'Camera FOV, Brightness, Time, Particles и Cosmetics' },
+    { src: 'players.jpg?v=21', title: 'Players', caption: 'Список игроков, Spectate, Teleport и Fling' },
+    { src: 'configs.jpg?v=21', title: 'Configs', caption: 'Save, Load, Delete и Auto-load профилей' },
+    { src: 'settings.jpg?v=21', title: 'Settings', caption: 'Клавиши меню, масштаб, Anti capture и выгрузка' }
   ];
   const stage = document.getElementById('carouselStage');
   const image = document.getElementById('carouselImage');
