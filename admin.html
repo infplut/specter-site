@@ -434,6 +434,36 @@ footer{border-top:1px solid var(--line-soft);padding:20px 0 30px;color:#666670;f
   function clearElement(element) {
     while (element.firstChild) element.removeChild(element.firstChild);
   }
+  function dateKey(date) {
+    return date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0') +
+      '-' + String(date.getDate()).padStart(2, '0');
+  }
+  function buildChartDays(rows, range) {
+    if (!rows || !rows.length) return [];
+    const byDay = {};
+    rows.forEach(function (row) { byDay[row.day] = row; });
+    let start;
+    let end;
+    if (range.days === 'all') {
+      start = new Date(rows[0].day + 'T00:00:00');
+      end = new Date(rows[rows.length - 1].day + 'T00:00:00');
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      if (today > end) end = today;
+    } else {
+      end = new Date();
+      end.setHours(0, 0, 0, 0);
+      start = new Date(end);
+      start.setDate(end.getDate() - (Math.max(1, Number(range.days) || 30) - 1));
+    }
+    if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) return rows;
+    const days = [];
+    for (let cursor = new Date(start); cursor <= end; cursor.setDate(cursor.getDate() + 1)) {
+      const key = dateKey(cursor);
+      days.push(byDay[key] || { day: key, visits: 0, pageviews: 0, visitors: 0 });
+    }
+    return days;
+  }
   function renderTable(container, columns, rows, emptyText) {
     clearElement(container);
     if (!rows || !rows.length) {
@@ -495,7 +525,8 @@ footer{border-top:1px solid var(--line-soft);padding:20px 0 30px;color:#666670;f
     const chart = document.getElementById('visitChart');
     clearElement(chart);
     const daily = data.daily || [];
-    const chartDaily = daily.length > 90 ? daily.slice(-90) : daily;
+    const filled = buildChartDays(daily, range);
+    const chartDaily = filled.length > 90 ? filled.slice(-90) : filled;
     if (!chartDaily.length) {
       const empty = document.createElement('div');
       empty.className = 'visit-empty';
