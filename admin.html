@@ -86,11 +86,34 @@ tr:hover td{background:#0b0b0e}
 .created strong{display:block;margin-bottom:7px;font-size:12.5px;color:#a9f5c8}
 .created code{display:block;padding:7px 9px;margin:5px 0;background:#07100b;border:1px solid #1d4a33;border-radius:6px;color:#a9f5c8;font:12.5px Consolas,monospace;user-select:all}
 .notice{color:#6f6f78;font-size:11px;margin-top:10px}
+.analytics-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.range{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.range button{padding:6px 10px;font-size:11px;border-radius:7px;border:1px solid var(--line);background:#0d0d10;color:#c9c4e2;cursor:pointer;font-family:inherit}
+.range button:hover{border-color:#4a4a52}
+.range button.active{background:#2a1730;border-color:var(--orange);color:#fff}
+.visit-cards .card .sub{font-size:10px;color:var(--dim);margin-top:4px;min-height:12px}
+.visit-overview{color:var(--muted);font-size:12px;margin:0 0 14px}
+.visit-chart{display:flex;align-items:flex-end;gap:4px;height:170px;padding:8px 4px 0;border-bottom:1px solid var(--line-soft);overflow:hidden}
+.visit-chart .col{flex:1;min-width:4px;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px}
+.visit-chart .bar{width:100%;max-width:28px;min-height:2px;border-radius:3px 3px 0 0;background:linear-gradient(180deg,#ff2e88,#8b5cf6);opacity:.9}
+.visit-chart .bar:hover{opacity:1;filter:brightness(1.15)}
+.visit-chart .day{font-size:9px;color:#777782;white-space:nowrap}
+.visit-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+.visit-grid .panel{margin:0;min-width:0}
+.mini-table table{min-width:0}
+.mini-table th,.mini-table td{padding:7px 6px;font-size:12px}
+.mini-table td.num,.mini-table th.num{text-align:right}
+.visit-empty{padding:10px 2px;color:var(--dim);font-size:12px}
+.visit-scroll{max-height:360px;overflow:auto}
+.visit-scroll table{min-width:720px}
+.visit-path{color:#b9f5d1;font-family:Consolas,monospace;font-size:11.5px}
+.visit-muted{color:var(--dim);font-size:11px}
 footer{border-top:1px solid var(--line-soft);padding:20px 0 30px;color:#666670;font-size:11px}
 @media(max-width:900px){
   .cards{grid-template-columns:1fr 1fr}
   .create{grid-template-columns:1fr 1fr}
   .create .btn{grid-column:span 2}
+  .visit-grid{grid-template-columns:1fr}
 }
 @media(max-width:600px){
   .wrap{width:min(100% - 20px,1240px)}
@@ -99,6 +122,7 @@ footer{border-top:1px solid var(--line-soft);padding:20px 0 30px;color:#666670;f
   .create .btn{grid-column:auto}
   .login-card{margin-top:30px;padding:20px}
   .dash-head h1{font-size:26px}
+  .visit-chart{height:140px}
 }
 </style>
 </head>
@@ -130,7 +154,7 @@ footer{border-top:1px solid var(--line-soft);padding:20px 0 30px;color:#666670;f
 
     <section id="dashboard" hidden>
       <div class="dash-head">
-        <div><div class="eyebrow">Specter admin</div><h1>Ключи</h1></div>
+        <div><div class="eyebrow">Specter admin</div><h1>Админ-панель</h1></div>
       </div>
 
       <div class="cards">
@@ -166,6 +190,55 @@ footer{border-top:1px solid var(--line-soft);padding:20px 0 30px;color:#666670;f
           </table>
         </div>
         <div class="error" id="dashboardError" hidden></div>
+      </div>
+
+      <div class="panel" id="analyticsPanel">
+        <div class="analytics-head">
+          <div><div class="eyebrow">Site analytics</div><h2 style="margin:0">Посещения сайта</h2></div>
+          <div class="range" id="visitRange">
+            <button type="button" data-days="7">7 дней</button>
+            <button type="button" data-days="30" class="active">30 дней</button>
+            <button type="button" data-days="90">90 дней</button>
+            <button type="button" data-days="all">Всё время</button>
+            <button type="button" class="btn btn-ghost" id="refreshVisits" style="padding:6px 10px;font-size:11px">Обновить</button>
+          </div>
+        </div>
+
+        <div class="cards visit-cards">
+          <div class="card"><div class="label">Всего посещений</div><div class="value" id="visitTotal">0</div><div class="sub">за всё время</div></div>
+          <div class="card"><div class="label">Уникальных</div><div class="value" id="visitUnique">0</div><div class="sub">по visitor id</div></div>
+          <div class="card"><div class="label">Заходят 2+ раза</div><div class="value" id="visitRepeat">0</div><div class="sub" id="visitRepeatRate">—</div></div>
+          <div class="card"><div class="label">Онлайн сейчас</div><div class="value" id="visitOnline">0</div><div class="sub">за 5 минут</div></div>
+        </div>
+
+        <p class="visit-overview" id="visitOverview">Загрузка...</p>
+        <div class="panel" style="margin:0 0 16px">
+          <h2>Посещения по дням</h2>
+          <div class="visit-chart" id="visitChart"></div>
+        </div>
+
+        <div class="visit-grid">
+          <div class="panel"><h2>Топ страниц</h2><div class="mini-table" id="visitPages"></div></div>
+          <div class="panel"><h2>Повторные заходы</h2><div class="mini-table" id="visitRepeatDist"></div></div>
+        </div>
+        <div class="visit-grid">
+          <div class="panel"><h2>Источники</h2><div class="mini-table" id="visitSources"></div></div>
+          <div class="panel"><h2>Страны</h2><div class="mini-table" id="visitCountries"></div></div>
+        </div>
+        <div class="visit-grid">
+          <div class="panel"><h2>Устройства</h2><div class="mini-table" id="visitDevices"></div></div>
+          <div class="panel"><h2>Браузеры</h2><div class="mini-table" id="visitBrowsers"></div></div>
+        </div>
+        <div class="visit-grid">
+          <div class="panel"><h2>Операционные системы</h2><div class="mini-table" id="visitSystems"></div></div>
+          <div class="panel"><h2>Кто заходит чаще всего</h2><div class="mini-table" id="visitRepeatTop"></div></div>
+        </div>
+
+        <div class="panel">
+          <h2>Последние посещения</h2>
+          <div class="visit-scroll" id="visitRecent"></div>
+        </div>
+        <div class="error" id="visitsError" hidden></div>
       </div>
     </section>
   </div>
@@ -332,6 +405,195 @@ footer{border-top:1px solid var(--line-soft);padding:20px 0 30px;color:#666670;f
     }
   }
 
+  let visitDays = '30';
+
+  function formatInt(value) {
+    return Number(value || 0).toLocaleString('ru-RU');
+  }
+  function formatDateTime(value) {
+    if (!value) return '—';
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? value : date.toLocaleString('ru-RU', {
+      day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'
+    });
+  }
+  function formatDay(value) {
+    const parts = String(value || '').split('-');
+    return parts.length === 3 ? parts[2] + '.' + parts[1] : String(value || '');
+  }
+  function labelPath(value) {
+    return value === '/' ? 'Главная' : value === '/account.html' ? 'Кабинет' : String(value || '—');
+  }
+  function labelSource(value) {
+    return value === 'direct' ? 'Прямой' : value === 'internal' ? 'Внутри сайта' : String(value || '—');
+  }
+  function labelCountry(value) {
+    return !value || value === '??' ? 'Неизвестно' : value;
+  }
+  function clearElement(element) {
+    while (element.firstChild) element.removeChild(element.firstChild);
+  }
+  function renderTable(container, columns, rows, emptyText) {
+    clearElement(container);
+    if (!rows || !rows.length) {
+      const empty = document.createElement('div');
+      empty.className = 'visit-empty';
+      empty.textContent = emptyText;
+      container.appendChild(empty);
+      return;
+    }
+    const table = document.createElement('table');
+    const thead = document.createElement('thead');
+    const headRow = document.createElement('tr');
+    columns.forEach(function (column) {
+      const th = document.createElement('th');
+      if (column.num) th.className = 'num';
+      th.textContent = column.label;
+      headRow.appendChild(th);
+    });
+    thead.appendChild(headRow);
+    table.appendChild(thead);
+    const tbody = document.createElement('tbody');
+    rows.forEach(function (row) {
+      const tr = document.createElement('tr');
+      columns.forEach(function (column) {
+        const td = document.createElement('td');
+        if (column.num) td.className = 'num';
+        if (column.className) td.className += ' ' + column.className;
+        const raw = row[column.key];
+        const value = column.format ? column.format(raw, row) : raw;
+        td.textContent = value == null || value === '' ? '—' : String(value);
+        tr.appendChild(td);
+      });
+      tbody.appendChild(tr);
+    });
+    table.appendChild(tbody);
+    container.appendChild(table);
+  }
+  function renderVisits(data) {
+    const totals = data.totals || {};
+    const period = data.period || {};
+    const range = data.range || {};
+    document.getElementById('visitTotal').textContent = formatInt(totals.visits);
+    document.getElementById('visitUnique').textContent = formatInt(totals.visitors);
+    document.getElementById('visitRepeat').textContent = formatInt(totals.repeatVisitors);
+    document.getElementById('visitOnline').textContent = formatInt(totals.online);
+    const rate = totals.visitors ? Math.round(totals.repeatVisitors / totals.visitors * 100) : 0;
+    document.getElementById('visitRepeatRate').textContent = rate + '% от уникальных';
+    const rangeLabel = range.days === 'all' ? 'всё время' : range.days + ' дней';
+    document.getElementById('visitOverview').textContent =
+      'За ' + rangeLabel + ': ' + formatInt(period.visits) + ' посещений · ' +
+      formatInt(period.visitors) + ' уникальных · ' + formatInt(period.repeatVisitors) +
+      ' повторных · ' + formatInt(period.newVisitors) + ' новых. Сегодня: ' +
+      formatInt(totals.todayVisits) + ' посещений / ' + formatInt(totals.todayVisitors) + ' уникальных.';
+
+    const chart = document.getElementById('visitChart');
+    clearElement(chart);
+    const daily = data.daily || [];
+    if (!daily.length) {
+      const empty = document.createElement('div');
+      empty.className = 'visit-empty';
+      empty.textContent = 'За этот период посещений нет.';
+      chart.appendChild(empty);
+    } else {
+      const max = Math.max.apply(null, daily.map(function (row) {
+        return Number(row.visits) || 0;
+      }).concat([1]));
+      const labelStep = Math.max(1, Math.ceil(daily.length / 12));
+      daily.forEach(function (row, index) {
+        const col = document.createElement('div');
+        col.className = 'col';
+        const bar = document.createElement('div');
+        bar.className = 'bar';
+        const visits = Number(row.visits) || 0;
+        bar.style.height = Math.max(2, Math.round(visits / max * 100)) + '%';
+        bar.title = formatDay(row.day) + ': ' + formatInt(visits) + ' посещений, ' +
+          formatInt(row.visitors) + ' уникальных';
+        col.appendChild(bar);
+        if (index % labelStep === 0 || index === daily.length - 1) {
+          const day = document.createElement('div');
+          day.className = 'day';
+          day.textContent = formatDay(row.day);
+          col.appendChild(day);
+        }
+        chart.appendChild(col);
+      });
+    }
+
+    renderTable(document.getElementById('visitPages'), [
+      { label: 'Страница', key: 'path', format: labelPath, className: 'visit-path' },
+      { label: 'Визиты', key: 'visits', num: true, format: formatInt },
+      { label: 'Люди', key: 'visitors', num: true, format: formatInt },
+    ], data.pages, 'Пока нет данных');
+
+    renderTable(document.getElementById('visitRepeatDist'), [
+      { label: 'Заходов', key: 'bucket' },
+      { label: 'Людей', key: 'visitors', num: true, format: formatInt },
+      { label: 'Визитов', key: 'visits', num: true, format: formatInt },
+    ], data.repeat, 'Пока нет данных');
+
+    renderTable(document.getElementById('visitSources'), [
+      { label: 'Источник', key: 'source', format: labelSource },
+      { label: 'Визиты', key: 'visits', num: true, format: formatInt },
+      { label: 'Люди', key: 'visitors', num: true, format: formatInt },
+    ], data.sources, 'Пока нет данных');
+
+    renderTable(document.getElementById('visitCountries'), [
+      { label: 'Страна', key: 'country', format: labelCountry },
+      { label: 'Визиты', key: 'visits', num: true, format: formatInt },
+      { label: 'Люди', key: 'visitors', num: true, format: formatInt },
+    ], data.countries, 'Пока нет данных');
+
+    renderTable(document.getElementById('visitDevices'), [
+      { label: 'Устройство', key: 'device' },
+      { label: 'Визиты', key: 'visits', num: true, format: formatInt },
+      { label: 'Люди', key: 'visitors', num: true, format: formatInt },
+    ], data.devices, 'Пока нет данных');
+
+    renderTable(document.getElementById('visitBrowsers'), [
+      { label: 'Браузер', key: 'browser' },
+      { label: 'Визиты', key: 'visits', num: true, format: formatInt },
+      { label: 'Люди', key: 'visitors', num: true, format: formatInt },
+    ], data.browsers, 'Пока нет данных');
+
+    renderTable(document.getElementById('visitSystems'), [
+      { label: 'ОС', key: 'os' },
+      { label: 'Визиты', key: 'visits', num: true, format: formatInt },
+      { label: 'Люди', key: 'visitors', num: true, format: formatInt },
+    ], data.systems, 'Пока нет данных');
+
+    renderTable(document.getElementById('visitRepeatTop'), [
+      { label: 'Visitor', key: 'visitor', className: 'mono' },
+      { label: 'Визитов', key: 'visits', num: true, format: formatInt },
+      { label: 'Первый', key: 'first_at', format: formatDateTime },
+      { label: 'Последний', key: 'last_at', format: formatDateTime },
+    ], data.repeatTop, 'Повторных заходов пока нет');
+
+    renderTable(document.getElementById('visitRecent'), [
+      { label: 'Время', key: 'at', format: formatDateTime },
+      { label: 'Visitor', key: 'visitor', className: 'mono' },
+      { label: 'Страница', key: 'path', format: labelPath, className: 'visit-path' },
+      { label: 'Источник', key: 'source', format: labelSource },
+      { label: 'Страна', key: 'country', format: labelCountry },
+      { label: 'Устройство', key: 'device' },
+      { label: 'Браузер', key: 'browser' },
+      { label: 'ОС', key: 'os' },
+    ], data.recent, 'Посещений пока нет');
+  }
+
+  async function loadVisits() {
+    showError('visitsError', '');
+    try {
+      const timezone = -new Date().getTimezoneOffset();
+      const data = await api('/admin/visits?days=' + encodeURIComponent(visitDays) +
+        '&tz=' + encodeURIComponent(timezone));
+      renderVisits(data);
+    } catch (error) {
+      if (error.status === 401) { showLogin('Сессия истекла. Войди заново.'); return; }
+      showError('visitsError', error.message);
+    }
+  }
+
   loginForm.addEventListener('submit', async function (event) {
     event.preventDefault();
     const value = password.value;
@@ -346,6 +608,7 @@ footer{border-top:1px solid var(--line-soft);padding:20px 0 30px;color:#666670;f
       dashboard.hidden = false;
       document.getElementById('logoutTop').hidden = false;
       await loadKeys();
+      await loadVisits();
     } catch (error) {
       showError('loginError', error.message);
     } finally {
@@ -355,6 +618,16 @@ footer{border-top:1px solid var(--line-soft);padding:20px 0 30px;color:#666670;f
 
   document.getElementById('logoutTop').addEventListener('click', function () { showLogin(''); });
   document.getElementById('refresh').addEventListener('click', loadKeys);
+  document.getElementById('refreshVisits').addEventListener('click', loadVisits);
+  document.querySelectorAll('#visitRange [data-days]').forEach(function (button) {
+    button.addEventListener('click', function () {
+      visitDays = button.getAttribute('data-days') || '30';
+      document.querySelectorAll('#visitRange [data-days]').forEach(function (item) {
+        item.classList.toggle('active', item === button);
+      });
+      loadVisits();
+    });
+  });
 
   document.getElementById('createForm').addEventListener('submit', async function (event) {
     event.preventDefault();
@@ -398,6 +671,7 @@ footer{border-top:1px solid var(--line-soft);padding:20px 0 30px;color:#666670;f
     dashboard.hidden = false;
     document.getElementById('logoutTop').hidden = false;
     loadKeys();
+    loadVisits();
   }
 })();
 </script>
