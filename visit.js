@@ -3,6 +3,8 @@
 
   var API = 'https://license.specter111.site';
   var VISITOR_KEY = 'specter_visitor_id';
+  var SESSION_KEY = 'specter_visit_session';
+  var SESSION_TTL = 30 * 60 * 1000;
 
   function uuid() {
     if (window.crypto && typeof window.crypto.randomUUID === 'function') {
@@ -34,6 +36,28 @@
     }
   }
 
+  function sessionId() {
+    var now = Date.now();
+    try {
+      var raw = window.sessionStorage.getItem(SESSION_KEY);
+      if (raw) {
+        var current = JSON.parse(raw);
+        if (current && typeof current.id === 'string' &&
+            /^[0-9a-f-]{16,64}$/i.test(current.id) &&
+            Number.isFinite(current.last) && now - current.last < SESSION_TTL) {
+          current.last = now;
+          window.sessionStorage.setItem(SESSION_KEY, JSON.stringify(current));
+          return current.id;
+        }
+      }
+      var created = uuid();
+      window.sessionStorage.setItem(SESSION_KEY, JSON.stringify({ id: created, last: now }));
+      return created;
+    } catch (error) {
+      return uuid();
+    }
+  }
+
   function pagePath() {
     var path = window.location.pathname || '/';
     if (path === '/index.html' || path === '/index.htm') path = '/';
@@ -48,6 +72,7 @@
   function send() {
     var payload = JSON.stringify({
       visitorId: visitorId(),
+      sessionId: sessionId(),
       path: pagePath(),
       referrer: referrerHost()
     });
