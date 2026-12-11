@@ -3,577 +3,2348 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Specter — Roblox External</title>
-<meta name="description" content="Specter External — Aimbot, Silent Aim, ESP, Movement, World, HUD и серверная защита по ключу и HWID.">
+<title>Specter — витрина HUD и обзор проекта</title>
+<meta name="description" content="Specter — обзор проекта и витрина отдельных HUD для Windows: оформление виджетов и управление медиа в браузере.">
+<meta name="theme-color" content="#090c12">
 <link rel="icon" href="favicon.ico?v=9">
+<link rel="preload" href="assets/montserrat-bold.woff2" as="font" type="font/woff2" crossorigin>
+<script src="site.js?v=3" defer></script>
 <style>
-:root{
-  color-scheme:dark;
-  --bg:#070708;
-  --bg-soft:#0b0b0d;
-  --panel:#101012;
-  --panel-2:#141416;
-  --line:#242428;
-  --line-soft:#1b1b1f;
-  --text:#f2f2f3;
-  --muted:#9a9aa3;
-  --dim:#6f6f78;
-  --orange:#ff6b2c;
-  --orange-2:#ff9a5c;
-  --orange-3:#ffb37e;
-  --green:#63e6a5;
-  --red:#ff5f6d;
-  --radius:16px;
+@font-face {
+  font-family: 'Montserrat';
+  src: url('assets/montserrat-bold.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
 }
-*{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{
-  margin:0;min-height:100vh;overflow-x:hidden;
+
+:root {
+  color-scheme: dark;
+  --bg: #090c12;
+  --surface-inset: #0c1018;
+  --surface: #111622;
+  --surface-strong: #171d2c;
+  --border: rgba(255, 255, 255, 0.08);
+  --border-accent: rgba(255, 255, 255, 0.18);
+  --text: #f5f7fb;
+  --muted: #a3aec2;
+  --dim: #7b869c;
+  --accent: #f5f7fb;
+  --accent-warm: #ffd27d;
+  --accent-light: #ffffff;
+  --accent-deep: #d8e1f0;
+  --accent-soft: rgba(255, 255, 255, 0.08);
+  --accent-glow: rgba(255, 210, 125, 0.22);
+  --primary-fill: #f5f7fb;
+  --primary-text: #090c12;
+  --mint: #4ade80;
+  --mono: 'Cascadia Mono', ui-monospace, Consolas, monospace;
+  --page-width: 1120px;
+  --pill: 999px;
+  --r-lg: 20px;
+  --r-md: 14px;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 90px; background: var(--bg); }
+[hidden] { display: none !important; }
+:focus-visible { outline: 2px solid #ffffff; outline-offset: 3px; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-size: 15px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; }
+
+/* The grid is static: the interface never repaints a full-viewport canvas. */
+.skip-link {
+  position: fixed;
+  z-index: 100;
+  top: 12px;
+  left: 12px;
+  padding: 10px 16px;
+  border-radius: 10px;
+  background: var(--accent-light);
+  color: var(--primary-text);
+  font-weight: 700;
+  transform: translateY(calc(-100% - 24px));
+}
+.skip-link:focus { transform: none; }
+
+.bg-aurora {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.bg-aurora::before,
+.bg-aurora::after,
+.bg-aurora span {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(95px);
+  opacity: 0.42;
+  will-change: transform;
+}
+.bg-aurora::before {
+  width: 540px;
+  height: 540px;
+  top: -140px;
+  right: -80px;
+  background: radial-gradient(circle, #ff2e88 0%, #ff6b2c66 48%, transparent 72%);
+  animation: orb-float-a 18s ease-in-out infinite alternate;
+}
+.bg-aurora::after {
+  width: 520px;
+  height: 520px;
+  top: 220px;
+  left: -140px;
+  background: radial-gradient(circle, #8b5cf6 0%, #3b82f655 50%, transparent 72%);
+  animation: orb-float-b 22s ease-in-out infinite alternate;
+}
+.bg-aurora span {
+  width: 440px;
+  height: 440px;
+  bottom: -140px;
+  left: 42%;
+  background: radial-gradient(circle, #00e5ff 0%, #00f5b855 48%, transparent 72%);
+  opacity: 0.26;
+  animation: orb-float-c 20s ease-in-out infinite alternate;
+}
+.bg-stars {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.55;
+  background-image:
+    radial-gradient(1.4px 1.4px at 14% 18%, #ffffffaa, transparent),
+    radial-gradient(1.2px 1.2px at 32% 42%, #ff85c0aa, transparent),
+    radial-gradient(1.5px 1.5px at 56% 12%, #00f5b8aa, transparent),
+    radial-gradient(1.2px 1.2px at 78% 28%, #ffffff99, transparent),
+    radial-gradient(1.4px 1.4px at 88% 64%, #a78bfaaa, transparent),
+    radial-gradient(1.2px 1.2px at 22% 76%, #00e5ff99, transparent),
+    radial-gradient(1.5px 1.5px at 64% 82%, #ff85c088, transparent);
+  background-size: 420px 420px;
+  animation: stars-twinkle 7s ease-in-out infinite alternate;
+}
+@keyframes orb-float-a {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  100% { transform: translate3d(-70px, 55px, 0) scale(1.14); }
+}
+@keyframes orb-float-b {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  100% { transform: translate3d(80px, -45px, 0) scale(1.12); }
+}
+@keyframes orb-float-c {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  100% { transform: translate3d(-60px, -65px, 0) scale(1.16); }
+}
+@keyframes stars-twinkle {
+  0% { opacity: 0.35; }
+  100% { opacity: 0.68; }
+}
+@keyframes gradient-shift {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+.btn-primary, .btn-login {
+  background-size: 200% 200%;
+  animation: gradient-shift 6s ease infinite;
+}
+
+/* 1:1 Centered Winter Village Hero */
+.hero-scene {
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 120px 24px 110px;
+  overflow: hidden;
+  background: #060912;
+}
+.hero-scene::before {
+  content: '';
+  position: absolute;
+  inset: 0;
   background:
-    radial-gradient(900px 550px at 82% -8%, #ff6b2c18 0, transparent 60%),
-    radial-gradient(700px 500px at 8% 10%, #ff6b2c0d 0, transparent 55%),
-    linear-gradient(180deg,#080809 0,#070708 55%,#060607 100%);
-  color:var(--text);
-  font:15px/1.6 "Segoe UI",Arial,sans-serif;
+    radial-gradient(ellipse 68% 58% at 50% 42%, rgba(6, 10, 20, 0.56) 0%, rgba(6, 10, 20, 0.22) 62%, rgba(6, 9, 18, 0.45) 100%),
+    linear-gradient(180deg, rgba(6, 9, 18, 0.42) 0%, rgba(6, 9, 18, 0.12) 45%, rgba(9, 12, 18, 0.35) 82%, var(--bg) 100%);
+  pointer-events: none;
+  z-index: 2;
 }
-body:before{
-  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
-  background-image:linear-gradient(rgba(255,255,255,.028) 1px,transparent 1px),
-    linear-gradient(90deg,rgba(255,255,255,.028) 1px,transparent 1px);
-  background-size:72px 72px;
-  mask-image:radial-gradient(circle at 50% 12%,#000 0,transparent 72%);
+.hero-scene::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 180px;
+  background: linear-gradient(180deg, transparent 0%, var(--bg) 100%);
+  pointer-events: none;
+  z-index: 2;
 }
-a{color:inherit;text-decoration:none}
-.wrap{width:min(1180px,calc(100vw - 40px));margin:0 auto;position:relative;z-index:1}
-header{
-  position:sticky;top:0;z-index:30;
-  background:rgba(7,7,8,.78);backdrop-filter:blur(16px);
-  border-bottom:1px solid var(--line-soft);
+.hero-backdrop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 45%;
+  filter: brightness(0.86) contrast(1.06) saturate(1.05);
+  pointer-events: none;
+  z-index: 1;
 }
-.nav{height:74px;display:flex;align-items:center;justify-content:space-between;gap:26px}
-.brand{display:flex;align-items:center;gap:12px;font-weight:750;letter-spacing:2.2px}
-.brand img{width:40px;height:40px;border-radius:11px;object-fit:cover;border:1px solid #ffffff1f;box-shadow:0 0 28px #ff6b2c44;transition:transform .3s ease,box-shadow .3s ease}
-.brand:hover img{transform:rotate(-6deg) scale(1.08);box-shadow:0 0 36px #ff6b2c66}
-.brand span{font-size:16px}
-nav{display:flex;gap:26px;color:#b4b4bd;font-size:13.5px}
-nav a{position:relative;padding:6px 0}
-nav a:hover{color:#fff}
-nav a:after{content:"";position:absolute;left:0;right:100%;bottom:0;height:1px;background:var(--orange);transition:right .25s ease}
-nav a:hover:after{right:0}
-.btn{
-  display:inline-flex;align-items:center;justify-content:center;gap:8px;
-  padding:12px 20px;border-radius:11px;border:1px solid transparent;
-  font-weight:650;font-size:14px;cursor:pointer;white-space:nowrap;
-  transition:transform .2s ease,filter .2s ease,border-color .2s ease,background .2s ease;
+.hero-center {
+  position: relative;
+  z-index: 3;
+  max-width: 780px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
-.btn:hover{transform:translateY(-1px)}
-.btn-primary{background:linear-gradient(135deg,#ff7a3e,#ff5a1f);color:#140a05;box-shadow:0 12px 34px #ff6b2c33}
-.btn-primary:hover{filter:brightness(1.07)}
-.btn-ghost{background:#0d0d10;border-color:var(--line);color:#d8d8de}
-.btn-ghost:hover{border-color:#4a4a52;background:#121216}
-.btn-small{padding:9px 15px;font-size:13px}
-main{position:relative;z-index:1}
-.hero{display:grid;grid-template-columns:1.08fr .92fr;gap:44px;align-items:center;padding:78px 0 44px}
-.eyebrow{
-  display:inline-flex;align-items:center;gap:9px;color:var(--orange-3);
-  font-size:11.5px;font-weight:700;letter-spacing:2.8px;text-transform:uppercase;margin-bottom:16px;
+.hero-kicker {
+  margin: 0 0 18px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #e4e9f5;
+  text-shadow: 0 2px 12px #00000099;
 }
-.eyebrow:before{content:"";width:6px;height:6px;border-radius:50%;background:var(--orange);box-shadow:0 0 14px var(--orange)}
-h1{
-  margin:0;font-size:clamp(58px,8vw,108px);line-height:.92;letter-spacing:2px;
-  background:linear-gradient(180deg,#fff 8%,#ffd8c2 52%,#ff8a4d 100%);
-  -webkit-background-clip:text;background-clip:text;color:transparent;
-  filter:drop-shadow(0 16px 48px #ff6b2c26);
+.hero-scene h1 {
+  margin: 0;
+  font-family: 'Montserrat', system-ui, sans-serif;
+  font-size: clamp(2.6rem, 5.8vw, 4.5rem);
+  font-weight: 700;
+  line-height: 1.06;
+  letter-spacing: -0.03em;
+  color: #ffffff;
+  text-shadow: 0 10px 36px #000000aa;
 }
-.hero p{max-width:600px;margin:24px 0 28px;color:#aaaab4;font-size:16.5px}
-.actions{display:flex;gap:12px;flex-wrap:wrap}
-.meta{display:flex;flex-wrap:wrap;gap:9px;margin-top:28px}
-.meta span{
-  display:inline-flex;align-items:center;gap:7px;padding:7px 11px;border-radius:999px;
-  border:1px solid var(--line);background:#0c0c0f;color:#a9a9b2;font-size:12px;
+.garland-word {
+  position: relative;
+  display: inline-block;
 }
-.meta b{color:var(--green);font-weight:650}
-.hero-visual{position:relative;display:grid;place-items:center;min-height:480px;perspective:900px}
-.hero-visual:before{
-  content:"";position:absolute;width:78%;aspect-ratio:1;border-radius:50%;
-  background:radial-gradient(circle,#ff6b2c3d 0,#ff6b2c12 42%,transparent 72%);
-  filter:blur(18px);
+.garland-svg {
+  position: absolute;
+  left: -4%;
+  right: -2%;
+  bottom: -20px;
+  width: 106%;
+  height: 28px;
+  pointer-events: none;
+  filter: drop-shadow(0 0 8px #ffbe55aa);
+  animation: garland-glow 3.6s ease-in-out infinite alternate;
 }
-.logo-shell{
-  position:relative;width:min(370px,82%);transform-style:preserve-3d;
-  transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) rotate(-1.5deg);
-  transition:transform .2s ease-out;will-change:transform;
+@keyframes garland-glow {
+  0% { filter: drop-shadow(0 0 6px #ffbe5588); }
+  100% { filter: drop-shadow(0 0 13px #ffd97dcc); }
 }
-.logo-shell:before{
-  content:"";position:absolute;inset:-1px;border-radius:28px;
-  background:linear-gradient(135deg,#ff6b2c99,#ff6b2c00 38%,#ff6b2c00 65%,#ff9a5c66);
-  z-index:-1;filter:blur(1px);transition:filter .32s ease,opacity .32s ease;
+.hero-desc {
+  margin: 30px auto 32px;
+  max-width: 470px;
+  font-size: 15.5px;
+  line-height: 1.6;
+  color: #c5cde0;
+  text-shadow: 0 2px 14px #000000b3;
 }
-.logo-shell:hover:before{filter:blur(6px);opacity:1}
-.logo-shell img{
-  display:block;width:100%;border-radius:27px;border:1px solid #ffffff26;
-  box-shadow:0 42px 110px #000c, 0 0 70px #ff6b2c2e;
-  transform-style:preserve-3d;backface-visibility:visible;
-  transition:transform .32s ease,filter .32s ease,box-shadow .32s ease;
+.hero-cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
 }
-.logo-shell:after{
-  content:"";position:absolute;inset:0;border-radius:27px;z-index:1;pointer-events:none;
-  background:linear-gradient(115deg,transparent 28%,#ffffff26 48%,transparent 68%);
-  transform:translateX(-130%);transition:transform .75s ease;
-  mix-blend-mode:screen;
+.hero-btn-white {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 13px 26px;
+  border-radius: 12px;
+  background: #f5f7fb;
+  color: #0b0e14;
+  font-weight: 700;
+  font-size: 14.5px;
+  box-shadow: 0 10px 28px #00000066;
+  transition: transform 0.2s var(--ease), background 0.2s var(--ease), box-shadow 0.2s var(--ease);
 }
-.logo-shell:hover:after{transform:translateX(130%)}
-.logo-shell:hover img{
-  transform:scale(1.025);
-  filter:brightness(1.08);
-  box-shadow:0 46px 120px #000d, 0 0 90px #ff6b2c55;
+.hero-btn-white:hover {
+  background: #ffffff;
+  transform: translateY(-2px);
+  box-shadow: 0 14px 34px #ffffff2e;
 }
-.logo-card{
-  position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:5;
-  display:flex;align-items:center;gap:14px;white-space:nowrap;
-  padding:11px 16px;border-radius:13px;border:1px solid #3a2a21;
-  background:linear-gradient(180deg,#15100d,#0c0907);
-  box-shadow:0 20px 50px #000a;pointer-events:none;
+.hero-btn-dark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 13px 26px;
+  border-radius: 12px;
+  background: #1a1f2ce0;
+  color: #eef2fa;
+  border: 1px solid #ffffff1c;
+  font-weight: 600;
+  font-size: 14.5px;
+  backdrop-filter: blur(12px);
+  box-shadow: 0 10px 28px #00000055;
+  transition: transform 0.2s var(--ease), background 0.2s var(--ease), border-color 0.2s var(--ease);
 }
-.logo-card .dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 12px var(--green)}
-.logo-card strong{font-size:12.5px;font-weight:650;color:#f0ded4}
-.logo-card span{font-size:11.5px;color:#8d7b70}
-.stats{
-  display:grid;grid-template-columns:repeat(4,1fr);gap:12px;
-  border-top:1px solid var(--line-soft);border-bottom:1px solid var(--line-soft);
-  padding:20px 0;margin-bottom:10px;
+.hero-btn-dark:hover {
+  background: #252c3ee8;
+  border-color: #ffffff38;
+  transform: translateY(-2px);
 }
-.stat{display:flex;align-items:center;gap:12px;padding:0 14px;border-right:1px solid var(--line-soft)}
-.stat:last-child{border-right:0}
-.stat b{display:block;font-size:19px;color:#fff;letter-spacing:.2px}
-.stat span{display:block;font-size:11.5px;color:var(--dim);text-transform:uppercase;letter-spacing:1.1px}
-.stat .mark{width:34px;height:34px;border-radius:10px;background:#17110d;border:1px solid #3a2a21;display:grid;place-items:center;color:var(--orange);font-size:14px}
-.section{padding:64px 0}
-.section-head{display:flex;align-items:end;justify-content:space-between;gap:24px;margin-bottom:28px}
-.section-head h2{margin:0;font-size:31px;letter-spacing:.2px}
-.section-head p{margin:0;max-width:520px;color:var(--muted);font-size:14px}
-.label{color:var(--orange-3);font-size:11px;font-weight:700;letter-spacing:2.4px;text-transform:uppercase;margin-bottom:10px}
-.feature-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-.feature{
-  position:relative;overflow:hidden;padding:21px;border-radius:var(--radius);
-  border:1px solid var(--line);background:linear-gradient(180deg,#111114,#0c0c0f);
-  transition:transform .22s ease,border-color .22s ease;
+.nav-pill {
+  max-width: 740px;
+  min-height: 52px !important;
+  padding: 6px 10px 6px 16px !important;
+  margin: 0 auto;
+  background: rgba(15, 19, 28, 0.78) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  border-radius: 999px !important;
+  backdrop-filter: blur(18px);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45) !important;
 }
-.feature:before{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:linear-gradient(90deg,transparent,#ff6b2c88,transparent)}
-.feature:hover{transform:translateY(-3px);border-color:#4b3428}
-.feature h3{margin:0 0 12px;font-size:15.5px;display:flex;align-items:center;gap:9px}
-.feature h3:before{content:"";width:7px;height:7px;border-radius:2px;background:var(--orange);box-shadow:0 0 12px #ff6b2c88;transform:rotate(45deg)}
-.feature ul{margin:0;padding:0;list-style:none;display:grid;gap:7px}
-.feature li{color:#a8a8b1;font-size:13.2px;display:flex;gap:8px}
-.feature li:before{content:"›";color:#7a5140}
-.carousel{position:relative}
-.carousel-stage{
-  position:relative;overflow:hidden;border-radius:16px;border:1px solid var(--line);
-  background:#050507;cursor:zoom-in;box-shadow:0 24px 70px #0008;
+.brand-icon-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
 }
-.carousel-stage>img{
-  display:block;width:100%;height:min(62vw,620px);object-fit:contain;
-  background:radial-gradient(circle at 50% 50%,#0b0b10,#040406);
-  transition:filter .3s ease;
+.brand-icon-wrap img {
+  transform: rotate(-10deg);
+  transition: transform 0.25s var(--ease);
 }
-.carousel-stage:hover>img{filter:brightness(1.05)}
-.carousel-arrow{
-  position:absolute;top:50%;transform:translateY(-50%);
-  width:42px;height:52px;border-radius:10px;border:1px solid #ffffff1f;
-  background:#070709cc;color:#fff;font-size:28px;line-height:1;cursor:pointer;
-  display:grid;place-items:center;backdrop-filter:blur(8px);
+.brand:hover .brand-icon-wrap img {
+  transform: rotate(-4deg) scale(1.05);
 }
-.carousel-arrow:hover{background:#ff6b2c;border-color:#ff6b2c;color:#160b06}
-.carousel-arrow.prev{left:12px}
-.carousel-arrow.next{right:12px}
-.carousel-info{
-  position:absolute;left:14px;bottom:12px;right:14px;display:flex;
-  align-items:center;gap:10px;flex-wrap:wrap;pointer-events:none;
+.santa-hat {
+  position: absolute;
+  top: -11px;
+  left: -4px;
+  width: 26px;
+  height: 20px;
+  pointer-events: none;
+  transform: rotate(-12deg);
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.5));
 }
-.carousel-info strong{
-  padding:6px 10px;border-radius:8px;background:#070709e6;border:1px solid #ffffff1a;
-  color:#fff;font-size:12px;
+.btn-nav {
+  padding: 7px 16px !important;
+  border-radius: 999px !important;
+  font-size: 13.5px !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: #f5f7fb !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  box-shadow: none !important;
+  animation: none !important;
 }
-.carousel-info span{
-  padding:6px 10px;border-radius:8px;background:#070709cc;border:1px solid #ffffff12;
-  color:#b4b4bd;font-size:11.5px;
+.btn-nav:hover {
+  background: rgba(255, 255, 255, 0.14) !important;
+  border-color: rgba(255, 255, 255, 0.22) !important;
 }
-.carousel-thumbs{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:10px}
-.thumb{
-  padding:0;border:1px solid var(--line);border-radius:9px;overflow:hidden;
-  background:#08080a;cursor:pointer;opacity:.55;transition:opacity .2s,border-color .2s,transform .2s;
+
+/* Snow Canvas */
+.snow-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 4;
 }
-.thumb img{display:block;width:100%;height:74px;object-fit:cover}
-.thumb:hover{opacity:.85;transform:translateY(-1px)}
-.thumb.active{opacity:1;border-color:#ff6b2c;box-shadow:0 0 0 1px #ff6b2c66}
-.lightbox{
-  position:fixed;inset:0;z-index:100;display:none;place-items:center;
-  background:#000000ed;backdrop-filter:blur(10px);padding:28px;
+
+/* Pricing Card Banner & Per-Day Price (ref style) */
+.plan-banner {
+  width: 100%;
+  height: 148px;
+  border-radius: 14px;
+  overflow: hidden;
+  margin-bottom: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: #080b12;
 }
-.lightbox.open{display:grid}
-.lightbox img{max-width:94vw;max-height:86vh;object-fit:contain;border-radius:10px;box-shadow:0 30px 100px #000}
-.lightbox-close{
-  position:absolute;top:18px;right:22px;width:42px;height:42px;border-radius:50%;
-  border:1px solid #ffffff22;background:#111114;color:#fff;font-size:24px;cursor:pointer;
+.plan-banner img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.45s var(--ease);
 }
-.lightbox-close:hover{background:#ff6b2c;color:#120a05}
-.lightbox-arrow{
-  position:absolute;top:50%;transform:translateY(-50%);width:48px;height:64px;
-  border-radius:10px;border:1px solid #ffffff1f;background:#111114cc;color:#fff;
-  font-size:32px;cursor:pointer;
+.plan:hover .plan-banner img {
+  transform: scale(1.04);
 }
-.lightbox-arrow:hover{background:#ff6b2c;color:#120a05}
-.lightbox-arrow.prev{left:18px}.lightbox-arrow.next{right:18px}
-.lightbox-caption{
-  position:absolute;bottom:18px;left:50%;transform:translateX(-50%);
-  color:#cfcfd6;background:#111114cc;border:1px solid #ffffff14;
-  padding:8px 14px;border-radius:999px;font-size:12px;white-space:nowrap;
+.plan-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  padding-bottom: 16px;
+  margin-bottom: 16px;
+  border-bottom: 1px dashed rgba(255, 255, 255, 0.12);
 }
-.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;counter-reset:step}
-.step{position:relative;padding:21px;border-radius:var(--radius);border:1px solid var(--line);background:#0d0d10}
-.step:before{
-  counter-increment:step;content:counter(step,decimal-leading-zero);
-  color:#ff6b2c55;font-weight:800;font-size:27px;letter-spacing:1px;
+.plan-title {
+  margin: 0;
+  font-family: 'Montserrat', system-ui, sans-serif;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  color: var(--text);
 }
-.step h3{margin:10px 0 6px;font-size:15px}
-.step p{margin:0;color:#92929c;font-size:13px}
-.faq{display:grid;gap:10px;max-width:900px}
-details{padding:16px 18px;border-radius:12px;border:1px solid var(--line);background:#0d0d10}
-details[open]{border-color:#4b3428}
-summary{cursor:pointer;font-weight:600;color:#e4e4e9}
-details p{margin:10px 0 0;color:#96969f;font-size:13.5px}
-.buy{
-  display:grid;grid-template-columns:1fr auto;gap:28px;align-items:center;
-  margin:22px 0 8px;padding:32px;border-radius:20px;
-  border:1px solid #4b3428;
+.plan-sub {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--dim);
+}
+.plan-price-col {
+  text-align: right;
+  flex: none;
+}
+.plan-per-day {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent-warm);
+  margin-bottom: 2px;
+}
+.plan-price-col .plan-price {
+  margin: 0;
+  font-size: 28px;
+  line-height: 1.05;
+}
+
+/* Festive Garland Divider between Pricing and FAQ */
+.festive-garland {
+  width: 100%;
+  max-width: 980px;
+  margin: 6px auto -8px;
+  pointer-events: none;
+  user-select: none;
+}
+.festive-garland svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+/* Menu Carousel + ESP Preview Showcase */
+.menu-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 20px;
+  align-items: start;
+}
+.menu-carousel,
+.esp-preview-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.45);
+}
+.menu-bar,
+.esp-preview-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.02);
+}
+.menu-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.menu-pill {
+  padding: 6px 13px;
+  border-radius: 9px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.18s var(--ease), color 0.18s var(--ease), border-color 0.18s var(--ease);
+}
+.menu-pill:hover { color: var(--text); background: rgba(255, 255, 255, 0.05); }
+.menu-pill[aria-selected="true"] {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+}
+.menu-arrows {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.menu-counter {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--dim);
+  min-width: 34px;
+  text-align: center;
+}
+.menu-arrow {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.18s var(--ease), border-color 0.18s var(--ease), transform 0.18s var(--ease);
+}
+.menu-arrow:hover {
+  background: rgba(255, 255, 255, 0.11);
+  border-color: rgba(255, 255, 255, 0.22);
+}
+.menu-arrow:active { transform: scale(0.95); }
+.menu-viewport {
+  position: relative;
+  background: #0a0c10;
+  padding: 16px;
+}
+.menu-slide {
+  margin: 0;
+  display: none;
+  animation: slideFade 0.25s var(--ease);
+}
+.menu-slide.is-active { display: block; }
+.menu-slide img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+.menu-slide-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 12px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.menu-slide-foot strong { color: var(--text); }
+.menu-slide-foot a {
+  color: var(--text);
+  font-weight: 600;
+  font-size: 12.5px;
+  opacity: 0.85;
+}
+.menu-slide-foot a:hover { opacity: 1; }
+.esp-preview-head span {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+}
+.esp-preview-head small {
+  font-size: 11.5px;
+  color: var(--dim);
+}
+.esp-preview-body {
+  padding: 16px;
+  background: #0a0c10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+.esp-preview-body img {
+  display: block;
+  width: 100%;
+  max-width: 268px;
+  height: auto;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+@keyframes slideFade {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+.span-6 { grid-column: span 6; }
+
+/* Structured Feature Cards */
+.feat-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+.feat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 24px 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  transition: border-color 0.2s var(--ease), transform 0.2s var(--ease), background 0.2s var(--ease);
+}
+.feat-card:hover {
+  border-color: rgba(255, 255, 255, 0.16);
+  background: var(--surface-strong);
+  transform: translateY(-2px);
+}
+.feat-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+}
+.feat-head-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.feat-head .card-icon {
+  margin: 0;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  flex: none;
+}
+.feat-head h3 {
+  margin: 0;
+  font-size: 16.5px;
+  letter-spacing: -0.01em;
+}
+.feat-badge {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: var(--muted);
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  white-space: nowrap;
+}
+.feat-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+.feat-list li {
+  position: relative;
+  padding-left: 16px;
+  font-size: 13.8px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.feat-list li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 8px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accent-warm);
+  box-shadow: 0 0 8px rgba(255, 210, 125, 0.55);
+}
+.feat-list strong {
+  color: var(--text);
+  font-weight: 600;
+}
+@media (max-width: 820px) {
+  .feat-grid { grid-template-columns: minmax(0, 1fr); }
+  .feat-card { padding: 20px; }
+}
+
+@media (max-width: 920px) {
+  .menu-stage { grid-template-columns: minmax(0, 1fr); }
+}
+
+.bg-grid {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 780px;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(#ffffff07 1px, transparent 1px),
+    linear-gradient(90deg, #ffffff07 1px, transparent 1px);
+  background-size: 52px 52px;
+  mask-image: radial-gradient(ellipse 79% 74% at 74% 36%, #000 0%, transparent 76%);
+}
+
+.scroll-progress {
+  position: fixed;
+  z-index: 60;
+  inset: 0 0 auto;
+  height: 3px;
+  background: linear-gradient(90deg, var(--accent-deep), var(--accent) 48%, var(--accent-warm) 78%, var(--accent-light));
+  transform: scaleX(var(--progress, 0));
+  transform-origin: left;
+  pointer-events: none;
+}
+
+.wrap {
+  width: min(var(--page-width), calc(100% - 48px));
+  margin: 0 auto;
+  position: relative;
+  z-index: 2;
+}
+
+/* Floating Pill Navbar */
+.nav-outer {
+  position: fixed;
+  top: 20px;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  display: flex;
+  justify-content: center;
+  padding: 0 24px;
+  pointer-events: none;
+}
+
+.nav-pill {
+  position: relative;
+  pointer-events: auto;
+  width: min(var(--page-width), 100%);
+  min-height: 64px;
+  padding: 8px 10px 8px 14px;
+  border-radius: 19px;
+  background: #0d0d10ed;
+  border: 1px solid var(--border);
+  backdrop-filter: blur(16px);
+  box-shadow: inset 0 1px #ffffff09, 0 14px 42px #0007;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.nav-actions { display: flex; align-items: center; gap: 8px; }
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 700;
+  font-size: 18px;
+  letter-spacing: -0.2px;
+  color: #fff;
+  flex-shrink: 0;
+}
+
+.brand img {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  object-fit: cover;
+  box-shadow: 0 0 0 1px #ffffff1f, 0 0 18px var(--accent-glow);
+  transition: transform 0.35s var(--ease);
+}
+
+.brand:hover img { transform: scale(1.08) rotate(-5deg); }
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: clamp(8px, 1.3vw, 22px);
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.nav-links a {
+  position: relative;
+  padding: 10px 2px;
+  transition: color 0.25s var(--ease);
+}
+
+.nav-links a:hover { color: #fff; }
+
+.nav-links a::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--accent), var(--accent-light));
+  transform: scaleX(0);
+  transition: transform 0.28s var(--ease);
+}
+
+.nav-links a:is(:hover, :focus-visible)::after { transform: scaleX(1); }
+.nav-links .nav-demo { color: var(--accent-light); }
+
+.nav-ext {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.nav-ext svg {
+  width: 12px;
+  height: 12px;
+  opacity: 0.7;
+  transition: transform 0.25s var(--ease), opacity 0.25s;
+}
+
+.nav-ext:hover svg { transform: translate(2px, -2px); opacity: 1; }
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: var(--pill);
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  border: 1px solid transparent;
+  white-space: nowrap;
+  transition: transform 0.28s var(--ease), box-shadow 0.28s var(--ease), background 0.28s var(--ease), border-color 0.28s var(--ease);
+}
+
+.btn:active { transform: scale(0.97); }
+
+.btn-primary {
+  background: var(--primary-fill);
+  color: var(--primary-text);
+  padding: 13px 28px;
+  box-shadow: 0 8px 28px var(--accent-glow);
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 32px rgba(255, 255, 255, 0.16);
+}
+
+.btn-nav { padding: 9px 17px; font-size: 13.5px; min-height: 44px; }
+
+.btn-login {
+  border-radius: 11px;
+  border-color: #ffb37e70;
+  box-shadow: 0 5px 21px var(--accent-glow);
+  font-weight: 750;
+}
+.btn-login svg { flex: none; transition: transform 0.28s var(--ease); }
+.btn-login:is(:hover, :focus-visible) { box-shadow: 0 7px 24px rgba(255, 255, 255, 0.14); }
+.btn-login:hover svg { transform: translateX(2px); }
+
+.btn-glass {
+  background: #0d0d10;
+  border-color: var(--border);
+  color: #d8d8de;
+  padding: 13px 26px;
+  backdrop-filter: blur(12px);
+}
+
+.btn-glass:hover {
+  transform: translateY(-2px);
+  background: var(--surface-strong);
+  border-color: var(--border-accent);
+  color: #fff;
+}
+
+.mobile-menu { display: none; }
+
+.burger {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.04);
+  place-items: center;
+  list-style: none;
+  cursor: pointer;
+}
+.burger::-webkit-details-marker { display: none; }
+.burger .menu-close, .mobile-menu[open] .menu-bars { display: none; }
+.mobile-menu[open] .menu-close { display: block; }
+
+.mobile-drawer {
+  position: absolute;
+  top: calc(100% + 8px);
+  inset-inline: 0;
+  padding: 8px;
+  border-radius: 16px;
+  background: var(--surface-strong);
+  border: 1px solid var(--border);
+  box-shadow: 0 18px 30px rgba(0, 0, 0, 0.32);
+  display: grid;
+  gap: 2px;
+  max-height: calc(100vh - 94px);
+  max-height: calc(100dvh - 94px);
+  overflow: auto;
+}
+.mobile-drawer a { padding: 10px 14px; border-radius: 9px; color: var(--text); font-weight: 500; }
+.mobile-drawer a:is(:hover, :focus-visible) { background: var(--accent-soft); color: #fff; }
+.mobile-drawer a:focus-visible { outline-offset: -2px; }
+
+/* Hero */
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 0.83fr) minmax(0, 1.17fr);
+  align-items: center;
+  gap: clamp(24px, 3.8vw, 58px);
+  padding: clamp(120px, 10vw, 155px) 0 30px;
+}
+
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0 0 18px;
+  padding: 6px 11px;
+  border: 1px solid var(--border);
+  border-radius: var(--pill);
+  background: #15100de6;
+  color: var(--accent-light);
+  font: 600 0.75rem/1.5 var(--mono);
+  letter-spacing: 0.075em;
+  text-transform: uppercase;
+}
+
+.hero-badge .dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: none;
+  background: var(--mint);
+  box-shadow: 0 0 14px #00f5b899;
+}
+
+.hero h1 {
+  margin: 0;
+  font: 700 clamp(2.1rem, 4.1vw, 3.6rem)/1.1 'Montserrat', system-ui, sans-serif;
+  letter-spacing: -0.05em;
+}
+
+.hero h1 .brand-title {
+  display: block;
+  width: fit-content;
+  color: #ffd8c2;
+  --wordmark-fill: linear-gradient(180deg, #fff 8%, #ffd8c2 52%, #ff8a4d 100%);
+  font-size: 1.42em;
+  line-height: 1.08;
+  margin-bottom: 0.17em;
+}
+
+/* The original warm gradient stays visible with or without the highlight. */
+@supports ((background-clip: text) or (-webkit-background-clip: text)) {
+  .hero h1 .brand-title {
+    background-image: var(--wordmark-fill);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .hero h1 .brand-title {
+      background-image: linear-gradient(107deg, transparent 43%, #fff6 49%, transparent 55%), var(--wordmark-fill);
+      background-size: 280% 100%, 100% 100%;
+      background-repeat: no-repeat;
+      animation: title-shine 1.2s ease-out 520ms both;
+    }
+  }
+}
+
+@keyframes title-shine {
+  from { background-position: 100% 50%, center; }
+  to { background-position: 0 50%, center; }
+}
+
+@media (forced-colors: active) {
+  .hero h1 .brand-title { color: CanvasText; background: none; animation: none; }
+}
+
+.hero h1 .accent {
+  display: block;
+  color: var(--accent-light);
+}
+
+.hero-sub {
+  margin: 20px 0 27px;
+  max-width: 40ch;
+  font-size: clamp(1rem, 1.5vw, 1.11rem);
+  color: var(--muted);
+}
+
+.hero-actions {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+.hero-actions .btn { min-height: 48px; border-radius: 11px; padding: 10px 17px; }
+
+/* Pointer tilt rotates the medallion inside its hit area. */
+.logo-stage {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  width: 100%;
+  min-height: 380px;
+  aspect-ratio: 1.35;
+}
+
+.logo-perspective {
+  width: min(54%, 330px);
+  perspective: 840px;
+  pointer-events: none;
+}
+
+.logo-plate {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 50%;
+  backface-visibility: hidden;
+  transform: rotateX(var(--logo-pitch, 0deg)) rotateY(var(--logo-yaw, 0deg)) rotateZ(var(--logo-roll, 0deg));
+  transition: transform 560ms var(--ease);
+}
+
+.logo-stage[data-tilting] .logo-plate { transition-duration: 145ms; }
+
+.hero-metrics {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: linear-gradient(110deg, #171310, var(--surface) 62%, #171310);
+  box-shadow: inset 0 1px #ffffff08;
+}
+
+.metric {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 10px;
+  padding: 13px 10px;
+  text-align: center;
+}
+.metric + .metric { border-inline-start: 1px solid var(--border); }
+
+.metric dd {
+  order: -1;
+  margin: 0;
+  font: 700 clamp(1rem, 1.65vw, 1.22rem)/1.3 'Montserrat', system-ui, sans-serif;
+  color: var(--text);
+}
+
+.metric dt {
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+/* Screenshots from the two standalone Windows utilities. */
+.hud-section {
+  display: grid;
+  grid-template-columns: minmax(0, 0.83fr) minmax(0, 1.17fr);
+  align-items: center;
+  gap: clamp(22px, 3.6vw, 55px);
+}
+.hud-section > .section-head { margin-bottom: 0; }
+
+.hud-showcase {
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--border-accent);
+  border-radius: 24px;
+  background: linear-gradient(155deg, #271a14, var(--surface) 66%);
+  box-shadow: 0 26px 65px #0009, inset 0 1px #ffffff14;
+}
+
+.hud-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  margin-bottom: 9px;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: var(--surface-inset);
+}
+.hud-tab {
+  min-width: 0;
+  min-height: 36px;
+  padding: 5px 4px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.83rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+.hud-tab:hover { color: #fff; }
+.hud-tab[aria-selected="true"] {
+  border-color: var(--border-accent);
+  background: var(--accent-soft);
+  color: var(--accent-light);
+}
+
+.hud-panel { border-radius: 11px; }
+.hud-panel + .hud-panel:not([hidden]) { margin-top: 14px; }
+.hud-tabs:not([hidden]) ~ .hud-panel { margin-top: 0; }
+.hud-figure { margin: 0; }
+.hud-screen {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 52 / 35;
+  overflow: hidden;
+  border: 1px solid #ffffff29;
+  border-radius: 10px;
+  background: var(--surface-strong);
+}
+.hud-screen img { display: block; width: 100%; height: auto; }
+.hud-screen--media {
   background:
-    radial-gradient(600px 260px at 92% 0,#ff6b2c22,transparent 62%),
-    linear-gradient(180deg,#14100d,#0b0907);
+    radial-gradient(ellipse at 50% 50%, var(--accent-glow), transparent 70%),
+    repeating-linear-gradient(135deg, transparent 0 23px, #ffffff13 24px, transparent 25px 48px),
+    linear-gradient(135deg, #1c1511, var(--surface-inset));
 }
-.buy h2{margin:0 0 8px;font-size:29px}
-.buy p{margin:0;max-width:620px;color:#a5a0a0}
-.buy .actions{margin-top:19px}
-.buy-mark{
-  width:150px;height:150px;border-radius:28px;object-fit:cover;
-  border:1px solid #ffffff24;box-shadow:0 22px 60px #000b,0 0 46px #ff6b2c26;
+.hud-screen--media img {
+  width: min(85%, 428px);
+  border-radius: 10px;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.42);
 }
-footer{border-top:1px solid var(--line-soft);padding:26px 0 40px;color:#6e6e78;font-size:12px}
-.footer-row{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
-.reveal{opacity:0;transform:translateY(18px);transition:opacity .55s ease,transform .55s ease}
-.reveal.show{opacity:1;transform:none}
-@media(max-width:980px){
-  nav{display:none}
-  .hero{grid-template-columns:1fr;padding-top:46px;gap:26px}
-  .hero-visual{order:-1;min-height:390px}
-  .feature-grid{grid-template-columns:1fr 1fr}
-  .steps{grid-template-columns:1fr 1fr}
-  .stats{grid-template-columns:1fr 1fr}
-  .stat:nth-child(2){border-right:0}
+.hud-caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 3px 2px;
 }
-@media(max-width:640px){
-  .wrap{width:min(100% - 24px,1180px)}
-  .feature-grid,.steps{grid-template-columns:1fr}
-  .features .feature{grid-column:auto}
-  .section{padding:42px 0}
-  .hero{padding-top:32px}
-  h1{font-size:66px}
-  .hero-visual{min-height:330px}
-  .logo-shell{width:min(280px,78%)}
-  .buy{grid-template-columns:1fr;padding:22px}
-  .buy-mark{display:none}
-  .section-head{display:block}
-  .section-head p{margin-top:8px}
-  .carousel-stage>img{height:58vw;min-height:220px}
-  .carousel-thumbs{grid-template-columns:repeat(3,1fr)}
-  .thumb img{height:58px}
-  .carousel-arrow{width:34px;height:44px;font-size:23px}
-  .lightbox-arrow{width:38px;height:52px;font-size:26px}
-  .lightbox-caption{white-space:normal;text-align:center;max-width:80vw}
+.hud-caption p { margin: 0; color: var(--text); font-size: 0.83rem; }
+.hud-caption a {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 36px;
+  padding: 4px 9px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--accent-light);
+  font-size: 0.78rem;
+  font-weight: 650;
 }
-@media(prefers-reduced-motion:reduce){
-  html{scroll-behavior:auto}
-  .reveal{opacity:1;transform:none;transition:none}
-  .logo-shell{transition:none}
-  .logo-shell:after{display:none}
+.hud-caption a:hover { background: var(--accent-soft); color: #fff; }
+
+/* Sections */
+.section {
+  padding: clamp(58px, 7vw, 92px) 0;
+  border-top: 1px solid var(--border);
+}
+.hero + .section { border-top: 0; }
+.section-final { padding-top: 32px; }
+
+.section-head {
+  max-width: 640px;
+  margin: 0 0 32px;
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--accent-light);
+  font: 600 0.72rem/1.4 var(--mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+.tag::before {
+  content: "";
+  width: 18px;
+  height: 1px;
+  background: linear-gradient(90deg, var(--accent-glow), var(--accent-light));
+}
+
+.section-head h2 {
+  margin: 0 0 12px;
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 700;
+  font-size: clamp(28px, 3.6vw, 44px);
+  line-height: 1.16;
+  letter-spacing: -0.035em;
+}
+
+.section-head p { margin: 0; color: var(--muted); font-size: 15px; }
+
+/* Bento Benefits */
+.bento {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 16px;
+}
+
+.card {
+  position: relative;
+  overflow: hidden;
+  padding: 28px;
+  border-radius: var(--r-lg);
+  background: radial-gradient(ellipse at 7% 0%, rgba(255, 210, 125, 0.08), transparent 68%), var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: inset 0 1px #ffffff08;
+  transition: transform 0.35s var(--ease), border-color 0.35s var(--ease), box-shadow 0.35s var(--ease);
+}
+
+.card:hover {
+  transform: translateY(-4px);
+  border-color: var(--border-accent);
+  box-shadow: inset 0 1px #ffb37e20, 0 24px 56px #0007;
+}
+
+.span-7 { grid-column: span 7; }
+.span-5 { grid-column: span 5; }
+.span-4 { grid-column: span 4; }
+
+.card-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: linear-gradient(145deg, #332015, #1c130f);
+  border: 1px solid var(--border-accent);
+  color: var(--accent-light);
+  display: grid;
+  place-items: center;
+  margin-bottom: 18px;
+}
+
+.card h3 {
+  margin: 0 0 8px;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.card p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.62;
+}
+
+/* Interactive Modules Showcase */
+.modules-shell {
+  border-radius: 28px;
+  background: linear-gradient(150deg, #1b1411, var(--surface) 59%);
+  border: 1px solid var(--border);
+  padding: 28px;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45);
+}
+
+.tabs {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 28px;
+}
+
+.tab-btn {
+  padding: 10px 20px;
+  border-radius: var(--pill);
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--muted);
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.25s var(--ease), color 0.25s var(--ease), border-color 0.25s var(--ease), transform 0.25s var(--ease);
+}
+
+.tab-btn:hover { color: #fff; border-color: rgba(255, 255, 255, 0.18); }
+
+.tab-btn[aria-selected="true"] {
+  background: var(--primary-fill);
+  color: var(--primary-text);
+  border-color: #ffb37e70;
+  box-shadow: 0 8px 24px var(--accent-glow);
+}
+
+.module-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  gap: 28px;
+  align-items: center;
+  border-radius: var(--r-md);
+}
+
+.module-panel + .module-panel:not([hidden]) {
+  margin-top: 28px;
+  padding-top: 28px;
+  border-top: 1px solid var(--border);
+}
+.tabs:not([hidden]) ~ .module-panel { margin-top: 0; padding-top: 0; border-top: 0; }
+
+.module-copy h3 {
+  margin: 0 0 10px;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+
+.module-copy p {
+  margin: 0 0 22px;
+  color: var(--muted);
+  font-size: 14.5px;
+}
+
+.module-list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.module-chip {
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13.5px;
+  color: #d8d8de;
+}
+
+.module-chip i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent-light);
+  box-shadow: 0 0 10px var(--accent);
+  flex-shrink: 0;
+}
+
+/* Stylized Client Mockup UI */
+.ui-mock {
+  border-radius: 20px;
+  background: linear-gradient(180deg, var(--surface) 0%, var(--surface-inset) 100%);
+  border: 1px solid var(--border-accent);
+  padding: 18px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 24px 60px rgba(0, 0, 0, 0.55);
+}
+
+.ui-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 14px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.ui-dots { display: flex; gap: 6px; }
+.ui-dots span { width: 9px; height: 9px; border-radius: 50%; background: rgba(255, 255, 255, 0.14); }
+.ui-dots span:first-child { background: var(--accent); }
+
+.ui-rows { display: grid; gap: 10px; }
+
+.ui-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 11px 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  font-size: 13px;
+}
+
+.ui-row span { color: var(--text); font-weight: 500; }
+
+.toggle {
+  width: 36px;
+  height: 20px;
+  border-radius: var(--pill);
+  background: rgba(255, 255, 255, 0.12);
+  border: 0;
+  padding: 0;
+  position: relative;
+  flex-shrink: 0;
+}
+button.toggle { cursor: pointer; }
+
+.toggle::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 0.25s var(--ease);
+}
+
+.toggle.on {
+  background: linear-gradient(135deg, #bf4e20, #a33817);
+  box-shadow: 0 0 14px var(--accent-glow);
+}
+
+.toggle.on::after { transform: translateX(16px); }
+
+.slider-bar {
+  width: 110px;
+  height: 6px;
+  border-radius: var(--pill);
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+}
+
+.slider-bar b {
+  display: block;
+  height: 100%;
+  border-radius: var(--pill);
+  background: linear-gradient(90deg, var(--accent-deep), var(--accent-light));
+}
+
+/* Pricing */
+.pricing-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  align-items: stretch;
+}
+
+.plan {
+  position: relative;
+  padding: 32px 28px;
+  border-radius: var(--r-lg);
+  background: linear-gradient(150deg, var(--surface-strong), var(--surface) 67%);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.35s var(--ease), border-color 0.35s var(--ease), box-shadow 0.35s var(--ease);
+}
+
+.plan:hover {
+  transform: translateY(-6px);
+  border-color: var(--border-accent);
+  box-shadow: 0 26px 60px rgba(0, 0, 0, 0.48);
+}
+
+.plan.featured {
+  background:
+    radial-gradient(400px 220px at 50% 0%, var(--accent-glow), transparent 70%),
+    var(--surface);
+  border-color: var(--border-accent);
+  box-shadow: 0 24px 64px #0009, 0 0 36px rgba(255, 210, 125, 0.12);
+}
+
+.plan-name {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  color: #fff;
+}
+
+.plan-price {
+  margin: 16px 0 6px;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 40px;
+  font-weight: 900;
+  letter-spacing: -1px;
+  color: #fff;
+}
+
+.plan-desc {
+  margin: 0 0 24px;
+  color: var(--muted);
+  font-size: 13.5px;
+}
+
+.plan-list {
+  margin: 0 0 28px;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 11px;
+  flex: 1;
+}
+
+.plan-list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #d2d2da;
+  font-size: 13.5px;
+}
+
+.plan-list svg {
+  width: 16px;
+  height: 16px;
+  color: var(--accent-light);
+  flex-shrink: 0;
+}
+
+.plan .btn { width: 100%; }
+
+/* FAQ */
+#faq {
+  display: grid;
+  grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr);
+  gap: clamp(22px, 4vw, 52px);
+  align-items: start;
+}
+.faq-list {
+  display: grid;
+  gap: 12px;
+}
+
+.faq-item {
+  border-radius: var(--r-md);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  overflow: hidden;
+  transition: border-color 0.3s var(--ease), background 0.3s var(--ease);
+}
+
+.faq-item[open] {
+  border-color: var(--border-accent);
+  background: var(--surface-strong);
+}
+
+.faq-btn {
+  width: 100%;
+  padding: 20px 22px;
+  background: none;
+  border: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  text-align: left;
+  font-weight: 600;
+  font-size: 15px;
+  color: var(--text);
+  cursor: pointer;
+  list-style: none;
+}
+.faq-btn::-webkit-details-marker { display: none; }
+.faq-btn:focus-visible { outline-offset: -4px; }
+
+.faq-plus {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  transition: transform 0.32s var(--ease), background 0.32s var(--ease), border-color 0.32s;
+}
+
+.faq-item[open] .faq-plus {
+  transform: rotate(45deg);
+  background: var(--accent-glow);
+  border-color: var(--border-accent);
+  color: var(--accent-light);
+}
+
+.faq-answer { margin: 0; padding: 0 22px 20px; color: var(--muted); font-size: 14px; line-height: 1.65; }
+
+/* Final CTA */
+.cta {
+  position: relative;
+  overflow: hidden;
+  padding: 56px 42px;
+  border-radius: 28px;
+  text-align: center;
+  border: 1px solid var(--border-accent);
+  background:
+    radial-gradient(ellipse 680px 300px at 45% 0%, rgba(255, 210, 125, 0.12), transparent 72%),
+    linear-gradient(145deg, #18110d, #0b0907 84%);
+  box-shadow: inset 0 1px #ffb37e14, 0 22px 62px #0005;
+}
+
+.cta h2 {
+  margin: 0 0 12px;
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 900;
+  font-size: clamp(26px, 3.6vw, 40px);
+  letter-spacing: -0.8px;
+}
+
+.cta p {
+  margin: 0 auto 28px;
+  max-width: 500px;
+  color: var(--muted);
+}
+
+.cta-actions { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
+
+/* Footer */
+footer {
+  border-top: 1px solid var(--border);
+  background: var(--surface-inset);
+  padding: 32px 0 46px;
+  color: var(--dim);
+  font-size: 13px;
+  position: relative;
+  z-index: 2;
+}
+
+.footer-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.footer-links { display: flex; flex-wrap: wrap; gap: 10px 18px; }
+.footer-links a:hover { color: #fff; }
+
+/* Animate arrivals without hiding offscreen content or changing layout. */
+:root {
+  --reveal-time: 690ms;
+  --reveal-gap: 95ms;
+  --reveal-distance: 28px;
+  --reveal-alpha: 0.22;
+  --reveal-ease: cubic-bezier(0.22, 0.68, 0.25, 1);
+}
+
+:is(.hero-copy, .logo-stage, .is-entering) {
+  --reveal-delay: calc(var(--reveal-order, 0) * var(--reveal-gap));
+  animation: arrive var(--reveal-time) var(--reveal-ease) var(--reveal-delay) backwards;
+}
+.logo-stage { --reveal-order: 1; }
+
+.is-entering [role="tab"] {
+  --arrival-distance: var(--tab-distance, 10px);
+  --arrival-alpha: 0.42;
+  animation: arrive var(--tab-time, 360ms) var(--reveal-ease)
+    calc(var(--reveal-delay) + var(--tab-lead, 75ms) + var(--tab-order, 0) * var(--tab-gap, 56ms)) backwards;
+}
+
+.is-panel-entering {
+  --arrival-distance: var(--panel-distance, 9px);
+  --arrival-alpha: 0.46;
+  animation: arrive var(--panel-time, 320ms) var(--reveal-ease) backwards;
+}
+
+:is(.hero-copy, .is-entering, .is-panel-entering):focus-within,
+.is-entering [role="tab"]:focus-visible {
+  animation-duration: 1ms;
+  animation-delay: 0ms;
+}
+
+@keyframes arrive {
+  from { opacity: var(--arrival-alpha, var(--reveal-alpha)); translate: 0 var(--arrival-distance, var(--reveal-distance)); }
+  to { opacity: 1; translate: none; }
+}
+
+@media (min-width: 821px) {
+  .hud-showcase, .modules-shell,
+  .bento > :is(:nth-child(2), :nth-child(4)),
+  .pricing-grid > :nth-child(2), .faq-list > :nth-child(even) { --reveal-order: 1; }
+  .bento > :nth-child(5) { --reveal-order: 2; }
+}
+
+/* Responsive */
+@media (max-width: 920px) {
+  .nav-links { display: none; }
+  .mobile-menu { display: block; }
+}
+
+@media (max-width: 820px) {
+  .hero, .hud-section { grid-template-columns: minmax(0, 1fr); gap: 22px; }
+  .hero h1 { font-size: clamp(2rem, 5.8vw, 3.4rem); }
+  .logo-stage { max-width: 570px; min-height: 0; justify-self: center; }
+  .logo-perspective { width: min(55%, 310px); }
+  .span-7, .span-6, .span-5, .span-4 { grid-column: span 12; }
+  .module-panel, #faq { grid-template-columns: minmax(0, 1fr); }
+  #faq .section-head { margin-bottom: 0; }
+  .pricing-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 640px) {
+  html { scroll-padding-top: 88px; }
+  .wrap { width: calc(100% - 28px); }
+  .nav-outer { top: 12px; padding: 0 12px; }
+  .nav-pill { min-height: 58px; padding: 6px 8px 6px 11px; border-radius: 15px; gap: 8px; }
+  .brand img { width: 31px; height: 31px; }
+  .btn-nav { padding: 7px 13px; font-size: 13px; }
+  .hero { padding: 96px 0 14px; }
+  .hero-badge { margin-bottom: 12px; }
+  .hero-sub { margin: 15px 0 18px; }
+  .logo-stage { max-width: 440px; }
+  .hud-showcase { padding: 9px; border-radius: 16px; }
+  .hud-tab, .hud-caption a { min-height: 41px; }
+  .hud-caption { gap: 7px; }
+  .hud-caption p { font-size: 0.78rem; }
+  .metric { display: grid; justify-items: center; align-content: start; gap: 4px; padding: 10px 4px; }
+  .metric dt { font-size: 0.71rem; }
+  .section { padding: 45px 0; }
+  .section-final { padding-top: 24px; }
+  .section-head { margin-bottom: 22px; }
+  .card { padding: 20px; }
+  .modules-shell { padding: 16px; }
+  .module-list { grid-template-columns: minmax(0, 1fr); }
+  .module-chip, .ui-row { min-width: 0; overflow-wrap: anywhere; }
+  .slider-bar { width: min(36%, 110px); flex: none; }
+  .faq-btn { padding: 16px; }
+  .faq-answer { padding: 0 16px 16px; }
+  .cta { padding: 36px 20px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  :root {
+    --reveal-time: 240ms;
+    --reveal-gap: 38ms;
+    --reveal-distance: 0px;
+    --reveal-alpha: 0.58;
+    --tab-time: 205ms;
+    --tab-distance: 0px;
+    --tab-lead: 36ms;
+    --tab-gap: 30ms;
+    --panel-time: 205ms;
+    --panel-distance: 0px;
+  }
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+  .logo-plate { transform: none; }
 }
 </style>
 </head>
 <body>
-<header>
-  <div class="wrap nav">
-    <a class="brand" href="#top"><img src="logo.png?v=9" alt="Specter"><span>SPECTER</span></a>
-    <nav>
-      <a href="#features">Функции</a>
-      <a href="#screens">Скриншоты</a>
-      <a href="#how">Как получить</a>
+
+<a class="skip-link" href="#top">К содержанию</a>
+<canvas class="snow-canvas" id="snowCanvas" aria-hidden="true"></canvas>
+<div class="scroll-progress" aria-hidden="true"></div>
+
+<!-- Floating Pill Nav -->
+<div class="nav-outer">
+  <header class="nav-pill">
+    <a class="brand" href="#top">
+      <span class="brand-icon-wrap">
+        <img src="assets/specter-mark.webp" width="28" height="28" alt="">
+        <svg class="santa-hat" viewBox="0 0 36 28" fill="none" aria-hidden="true">
+          <path d="M5 19 C9 7, 21 3, 30 9 C27 12, 26 15, 25 19 Z" fill="#e11d48"/>
+          <path d="M12 10 C18 6, 24 6, 29 9" stroke="#fb7185" stroke-width="1.5" stroke-linecap="round" opacity="0.65"/>
+          <rect x="3" y="17" width="24" height="5.5" rx="2.75" fill="#f8fafc"/>
+          <circle cx="31" cy="10.5" r="3.4" fill="#ffffff"/>
+        </svg>
+      </span>
+      <span>Specter</span>
+    </a>
+
+    <nav class="nav-links" aria-label="Навигация">
+      <a href="#why">Features</a>
+      <a href="#menu-showcase">Menu</a>
+      <a href="#pricing">Pricing</a>
       <a href="#faq">FAQ</a>
-      <a href="account.html">Кабинет</a>
     </nav>
-    <a class="btn btn-primary btn-small" href="https://funpay.com/users/7776085/" target="_blank" rel="noopener">Купить</a>
-  </div>
-</header>
 
-<main id="top">
+    <div class="nav-actions">
+      <a class="btn btn-primary btn-login btn-nav" href="account.html">Sign in</a>
+      <details class="mobile-menu" id="mobileMenu">
+        <summary class="burger" aria-label="Меню">
+          <svg class="menu-bars" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+          <svg class="menu-close" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+        </summary>
+        <nav class="mobile-drawer" aria-label="Мобильная навигация">
+          <a href="#top">Главная</a>
+          <a href="#why">Преимущества</a>
+          <a href="#menu-showcase">Меню</a>
+          <a href="#modules">Модули</a>
+          <a href="#pricing">Тарифы</a>
+          <a href="#faq">Частые вопросы</a>
+        </nav>
+      </details>
+    </div>
+  </header>
+</div>
+
+<main id="top" tabindex="-1">
+  <!-- Full-bleed Winter Night Hero -->
+  <section class="hero-scene" aria-labelledby="hero-title">
+    <img class="hero-backdrop" src="assets/hero-winter.jpg" width="1920" height="995" alt="" fetchpriority="high" decoding="async">
+
+    <div class="hero-center">
+      <p class="hero-kicker">Built for Roblox</p>
+      <h1 id="hero-title">
+        Roblox client.<br>
+        With more <span class="garland-word">control.
+          <svg class="garland-svg" viewBox="0 0 220 34" fill="none" aria-hidden="true">
+            <path d="M4 6 Q110 26 216 6" stroke="#8a6a3d" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="28" cy="14" r="4" fill="#ffe18c"/><circle cx="62" cy="19" r="4" fill="#ffcf66"/>
+            <circle cx="96" cy="21" r="4.2" fill="#ffe499"/><circle cx="130" cy="21" r="4.2" fill="#ffd26e"/>
+            <circle cx="164" cy="18" r="4" fill="#ffe18c"/><circle cx="196" cy="13" r="3.8" fill="#ffcf66"/>
+          </svg>
+        </span>
+      </h1>
+      <p class="hero-desc">Specter brings combat, movement and visual<br>modules together in one client.</p>
+      <div class="hero-cta-row">
+        <a class="hero-btn-white" href="account.html">Create an account</a>
+        <a class="hero-btn-dark" href="#pricing">See pricing</a>
+      </div>
+    </div>
+  </section>
+
   <div class="wrap">
-    <section class="hero">
-      <div>
-        <div class="eyebrow">Roblox External</div>
-        <h1>SPECTER</h1>
-        <p>Внешний клиент с Aimbot, Silent Aim, ESP, Movement, World и гибкой настройкой HUD. Доступ по ключу, привязка к HWID и обновления через лоадер.</p>
-        <div class="actions">
-          <a class="btn btn-primary" href="https://funpay.com/users/7776085/" target="_blank" rel="noopener">Купить ключ</a>
-          <a class="btn btn-ghost" href="account.html">Личный кабинет</a>
-          <a class="btn btn-ghost" href="#features">Смотреть функции</a>
-        </div>
-        <div class="meta">
-          <span><b>●</b> Key + HWID</span>
-          <span>1 ПК на ключ</span>
-          <span>Обновления</span>
-          <span>Windows 10/11 x64</span>
-        </div>
+
+    <!-- Full Features -->
+    <section class="section" id="why">
+      <div class="section-head" data-reveal>
+        <div class="tag">Функционал</div>
+        <h2>Полный функционал Specter</h2>
+        <p>Всё разложено по категориям: от точного боя и детального ESP до управления миром, игроками и конфигами.</p>
       </div>
-      <div class="hero-visual">
-        <div class="logo-shell">
-          <img src="logo.png?v=9" alt="Specter logo">
-        </div>
-        <div class="logo-card"><span class="dot"></span><strong>Key system</strong><span>HWID protected</span></div>
+
+      <div class="feat-grid">
+        <article class="feat-card" data-reveal>
+          <div class="feat-head">
+            <div class="feat-head-left">
+              <div class="card-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></svg>
+              </div>
+              <h3>Combat — Aim &amp; Silent</h3>
+            </div>
+            <span class="feat-badge">Aim · Silent</span>
+          </div>
+          <ul class="feat-list">
+            <li><strong>Aimbot</strong> — режимы Memory / Camera, Smoothing, Max Distance, Visible Check, Team Check и Auto Fire.</li>
+            <li><strong>Настройка FOV</strong> — радиус захвата, Show FOV, Angular FOV, FOV Glow, Filled FOV и выбор цвета.</li>
+            <li><strong>Triggerbot</strong> — автоматический выстрел с настройкой Delay, Click Time, клавиши активации и Team Check.</li>
+            <li><strong>Silent Aim</strong> — точное наведение без резких движений камеры и выбор целевой части тела (Head и др.).</li>
+            <li><strong>Hitbox Expander</strong> — регулируемый размер хитбокса, визуальное отображение и проверка команды.</li>
+          </ul>
+        </article>
+
+        <article class="feat-card" data-reveal>
+          <div class="feat-head">
+            <div class="feat-head-left">
+              <div class="card-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+              </div>
+              <h3>Visuals — ESP &amp; Preview</h3>
+            </div>
+            <span class="feat-badge">ESP · Live</span>
+          </div>
+          <ul class="feat-list">
+            <li><strong>Геометрия ESP</strong> — Boxes, Skeleton, Head Dot, Tracers, Direction Arrows и настройка Render Distance.</li>
+            <li><strong>Chams</strong> — подсветка моделей игроков с выбором цвета и опцией Self ESP.</li>
+            <li><strong>Информация о цели</strong> — Name, Real account name, Distance, Equipped item, Profile picture и Team name.</li>
+            <li><strong>Здоровье (Health)</strong> — Health Bar, Health based color, текст HP с выбором позиции и кастомными цветами.</li>
+            <li><strong>Стиль и ESP Preview</strong> — градиент текста, подложка, Text Scale и отдельное окно предпросмотра.</li>
+          </ul>
+        </article>
+
+        <article class="feat-card" data-reveal>
+          <div class="feat-head">
+            <div class="feat-head-left">
+              <div class="card-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 0 0 18M12 3a14 14 0 0 1 0 18"/></svg>
+              </div>
+              <h3>Movement &amp; World</h3>
+            </div>
+            <span class="feat-badge">Move · World</span>
+          </div>
+          <ul class="feat-list">
+            <li><strong>Скорость и прыжок</strong> — точная настройка WalkSpeed, JumpPower и бесконечный прыжок.</li>
+            <li><strong>Свободное перемещение</strong> — Fly и Noclip для быстрого прохождения любых преград на карте.</li>
+            <li><strong>Освещение мира</strong> — Fullbright, настройка времени суток и отключение тумана для максимальной видимости.</li>
+            <li><strong>Камера и эффекты</strong> — изменение FOV камеры, управление частицами и визуальными эффектами окружения.</li>
+          </ul>
+        </article>
+
+        <article class="feat-card" data-reveal>
+          <div class="feat-head">
+            <div class="feat-head-left">
+              <div class="card-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 10l3 2-3 2m5 0h3"/></svg>
+              </div>
+              <h3>Players, Utility &amp; System</h3>
+            </div>
+            <span class="feat-badge">Players · Configs</span>
+          </div>
+          <ul class="feat-list">
+            <li><strong>Players</strong> — список всех игроков на сервере с действиями Spectate, Teleport, Fling и мгновенный Stop.</li>
+            <li><strong>Explorer &amp; Executor</strong> — просмотр дерева объектов плейса и встроенная вкладка для запуска скриптов.</li>
+            <li><strong>HUD-виджеты</strong> — настраиваемые оверлейные элементы (Watermark, Keybinds, Target HUD).</li>
+            <li><strong>Configs &amp; Stream-Proof</strong> — сохранение, загрузка и автозагрузка профилей, бинды и скрытие на записи.</li>
+          </ul>
+        </article>
       </div>
     </section>
 
-    <section class="stats">
-      <div class="stat"><div class="mark">01</div><div><b>Key + HWID</b><span>доступ</span></div></div>
-      <div class="stat"><div class="mark">02</div><div><b>1 ПК</b><span>на ключ</span></div></div>
-      <div class="stat"><div class="mark">03</div><div><b>Updates</b><span>через лоадер</span></div></div>
-      <div class="stat"><div class="mark">04</div><div><b>Win 10/11</b><span>x64</span></div></div>
-    </section>
-
-    <section class="section" id="features">
-      <div class="section-head">
-        <div><div class="label">Функционал</div><h2>Что внутри</h2></div>
-        <p>Основные модули и настройки. Полный список команд и параметров — в меню клиента.</p>
-      </div>
-      <div class="feature-grid">
-        <article class="feature reveal"><h3>Aim</h3><ul><li>Aimbot: Memory / Camera и Mouse</li><li>FOV, smoothing, max distance</li><li>Target part: Head / Body / Legs / Closest</li><li>Target filter: Cursor и Distance</li><li>Активация Hold / Toggle / Always</li><li>Team check и Visible check</li><li>Auto fire</li><li>Triggerbot с задержкой и временем клика</li><li>Hitbox expander + Show</li></ul></article>
-        <article class="feature reveal"><h3>Silent Aim</h3><ul><li>Sticky aim</li><li>FOV radius</li><li>Limit by FOV</li><li>Team / Visible check</li><li>Auto fire</li><li>Tool FOV: Double Barrel, Tactical Shotgun, Revolver</li></ul></article>
-        <article class="feature reveal"><h3>ESP</h3><ul><li>Boxes, Skeleton, Head dot</li><li>Name, Distance, Equipped item</li><li>Health bar и Health text (HP)</li><li>Team colors и название команды</li><li>Tracers и Direction arrows</li><li>Chams с пресетами (Red, Green, Blue, Orange, White, Rainbow, Custom)</li><li>Render distance до 30000</li><li>ESP preview</li><li>Text gradient, background и свои цвета</li></ul></article>
-        <article class="feature reveal"><h3>Movement</h3><ul><li>Speed и Walk speed</li><li>Jump power и Jump amount</li><li>Noclip</li><li>Return after death</li><li>Fly со скоростью</li><li>Активация Hold / Toggle / Always</li><li>Anti-fling</li></ul></article>
-        <article class="feature reveal"><h3>World</h3><ul><li>Camera FOV</li><li>Brightness и Exposure</li><li>Local time</li><li>World particles и Particle count</li><li>Wave effect и Crosshair</li><li>Player aura и Orbit orbs</li><li>Cosmetics: Halo, Top hat, Crown, Horns, Helmet</li><li>All players / Self / Scale</li></ul></article>
-        <article class="feature reveal"><h3>Players</h3><ul><li>Список игроков сервера</li><li>Spectate</li><li>Teleport to player</li><li>Fling</li><li>Stop</li><li>Статус выбранного действия</li></ul></article>
-        <article class="feature reveal"><h3>Explorer</h3><ul><li>Dex-дерево Workspace</li><li>Ленивая загрузка детей по «+»</li><li>Address, Name, ClassName</li><li>Position и Velocity для Part</li><li>Refresh дерева</li></ul></article>
-        <article class="feature reveal"><h3>HUD</h3><ul><li>Bind list: только включённые модули</li><li>Подсветка активного бинда</li><li>FPS HUD и масштаб</li><li>Media HUD</li><li>Watermark</li></ul></article>
-        <article class="feature reveal"><h3>Доступ</h3><ul><li>Вход по ключу</li><li>Привязка к HWID</li><li>Лимит ПК на ключ</li><li>Срок действия ключа</li><li>Бан и приостановка</li><li>Скачивание обновлений в кабинете</li><li>Автообновление оффсетов</li></ul></article>
-      </div>
-    </section>
-
-    <section class="section" id="screens">
-      <div class="section-head">
-        <div><div class="label">Интерфейс</div><h2>Скриншоты</h2></div>
-        <p>Листай стрелками или миниатюрами. Нажми на изображение, чтобы открыть его на весь экран.</p>
-      </div>
-      <div class="carousel reveal" id="gallery">
-        <div class="carousel-stage" id="carouselStage">
-          <img id="carouselImage" src="showcase.jpg?v=21" alt="Specter showcase">
-          <button class="carousel-arrow prev" id="prevImage" type="button" aria-label="Назад">‹</button>
-          <button class="carousel-arrow next" id="nextImage" type="button" aria-label="Вперёд">›</button>
-          <div class="carousel-info"><strong id="carouselTitle">Showcase</strong><span id="carouselCaption">HUD, watermark, Bind list и ESP в игре</span></div>
-        </div>
-        <div class="carousel-thumbs" id="carouselThumbs"></div>
+    <!-- Menu Showcase + ESP Preview -->
+    <section class="section" id="menu-showcase" aria-labelledby="menu-showcase-title" tabindex="-1">
+      <div class="section-head" data-reveal>
+        <div class="tag">Интерфейс</div>
+        <h2 id="menu-showcase-title">Меню Specter и ESP Preview</h2>
+        <p>Листай вкладки меню слева и смотри живой предпросмотр ESP справа.</p>
       </div>
 
-      <div class="lightbox" id="lightbox" aria-hidden="true">
-        <button class="lightbox-close" id="lightboxClose" type="button" aria-label="Закрыть">×</button>
-        <button class="lightbox-arrow prev" id="lightboxPrev" type="button" aria-label="Назад">‹</button>
-        <img id="lightboxImage" src="showcase.jpg?v=21" alt="Specter">
-        <button class="lightbox-arrow next" id="lightboxNext" type="button" aria-label="Вперёд">›</button>
-        <div class="lightbox-caption" id="lightboxCaption">Showcase</div>
-      </div>
-    </section>
+      <div class="menu-stage" data-reveal>
+        <div class="menu-carousel" id="menuCarousel">
+          <div class="menu-bar">
+            <div class="menu-pills" role="tablist" aria-label="Вкладки меню">
+              <button class="menu-pill" type="button" role="tab" aria-selected="true" data-slide="0">Aim</button>
+              <button class="menu-pill" type="button" role="tab" aria-selected="false" data-slide="1">ESP</button>
+              <button class="menu-pill" type="button" role="tab" aria-selected="false" data-slide="2">Players</button>
+            </div>
+            <div class="menu-arrows">
+              <button class="menu-arrow" type="button" data-prev aria-label="Предыдущий скриншот">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+              </button>
+              <span class="menu-counter" data-counter>1 / 3</span>
+              <button class="menu-arrow" type="button" data-next aria-label="Следующий скриншот">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+              </button>
+            </div>
+          </div>
 
-    <section class="section" id="how">
-      <div class="section-head">
-        <div><div class="label">Подключение</div><h2>Как получить доступ</h2></div>
-        <p>Ключ выдаётся после покупки. Первый вход автоматически привязывает ключ к твоему ПК.</p>
-      </div>
-      <div class="steps">
-        <div class="step reveal"><h3>Открой FunPay</h3><p>Выбери товар, срок и оплати на FunPay.</p></div>
-        <div class="step reveal"><h3>Получи ключ</h3><p>Ключ формата SPECTER-XXXXX-XXXXX-XXXXX-XXXXX-XXXXX.</p></div>
-        <div class="step reveal"><h3>Скачай лоадер</h3><p>Лоадер выдаётся после покупки. Запусти от имени администратора.</p></div>
-        <div class="step reveal"><h3>Введи ключ</h3><p>Первый вход привяжет ключ к HWID. Для смены ПК нужен сброс.</p></div>
-      </div>
-    </section>
+          <div class="menu-viewport">
+            <figure class="menu-slide is-active" data-index="0">
+              <img src="assets/ui-aim.png" width="780" height="551" loading="lazy" decoding="async" alt="Меню Specter — вкладка Aim">
+              <figcaption class="menu-slide-foot">
+                <span><strong>Aim.</strong> Aimbot, Triggerbot и Hitbox.</span>
+                <a href="assets/ui-aim.png" target="_blank" rel="noopener">Открыть ↗</a>
+              </figcaption>
+            </figure>
 
-    <section class="section" id="faq">
-      <div class="section-head"><div><div class="label">FAQ</div><h2>Частые вопросы</h2></div></div>
-      <div class="faq">
-        <details><summary>Ключ привязан к одному ПК?</summary><p>Да. По умолчанию один ключ — один HWID. Для переноса на другой ПК продавец сбрасывает привязку.</p></details>
-        <details><summary>Что делать после смены ПК или Windows?</summary><p>Напиши продавцу и укажи ключ. HWID сбрасывается в панели, после этого ключ привяжется к новому ПК.</p></details>
-        <details><summary>Как обновляется клиент?</summary><p>Через лоадер. При выходе новой версии достаточно запустить лоадер — он скачает актуальный клиент.</p></details>
-        <details><summary>Какая система нужна?</summary><p>Windows 10/11 x64 и установленный Roblox. Для работы нужен доступ в интернет для проверки ключа.</p></details>
-        <details><summary>Даёте гарантию от бана?</summary><p>Нет. Любой сторонний софт несёт риски. Используй аккуратно и на свой риск.</p></details>
-        <details><summary>Как оплатить?</summary><p>Оплата и актуальная цена — на FunPay. После покупки ты получишь ключ.</p></details>
-      </div>
-    </section>
+            <figure class="menu-slide" data-index="1">
+              <img src="assets/ui-esp.png" width="781" height="549" loading="lazy" decoding="async" alt="Меню Specter — вкладка ESP">
+              <figcaption class="menu-slide-foot">
+                <span><strong>ESP.</strong> Боксы, скелет, чамсы, HP и градиент текста.</span>
+                <a href="assets/ui-esp.png" target="_blank" rel="noopener">Открыть ↗</a>
+              </figcaption>
+            </figure>
 
-    <section class="section" id="buy">
-      <div class="buy">
-        <div>
-          <div class="label">Доступ</div>
-          <h2>Купить ключ</h2>
-          <p>Открой FunPay, выбери подходящий срок и оплати. После покупки ты получишь ключ и лоадер.</p>
-          <div class="actions">
-            <a class="btn btn-primary" href="https://funpay.com/users/7776085/" target="_blank" rel="noopener">Купить на FunPay</a>
-            <a class="btn btn-ghost" href="#features">Ещё раз функции</a>
+            <figure class="menu-slide" data-index="2">
+              <img src="assets/ui-players.png" width="779" height="551" loading="lazy" decoding="async" alt="Меню Specter — вкладка Players">
+              <figcaption class="menu-slide-foot">
+                <span><strong>Players.</strong> Список игроков, Spectate, Teleport и Fling.</span>
+                <a href="assets/ui-players.png" target="_blank" rel="noopener">Открыть ↗</a>
+              </figcaption>
+            </figure>
           </div>
         </div>
-        <img class="buy-mark" src="logo.png?v=9" alt="">
+
+        <aside class="esp-preview-card" aria-label="ESP preview">
+          <div class="esp-preview-head">
+            <span>ESP preview</span>
+            <small>Live</small>
+          </div>
+          <div class="esp-preview-body">
+            <img src="assets/ui-esp-preview.png" width="278" height="417" loading="lazy" decoding="async" alt="Окно ESP preview в Specter">
+            <div class="menu-slide-foot" style="width:100%;margin-top:0">
+              <span>Предпросмотр бокса, скелета и HP</span>
+              <a href="assets/ui-esp-preview.png" target="_blank" rel="noopener">↗</a>
+            </div>
+          </div>
+        </aside>
       </div>
     </section>
+
+    <!-- Interactive Modules -->
+    <section class="section" id="modules">
+      <div class="section-head" data-reveal>
+        <div class="tag">Функционал</div>
+        <h2>Всё нужное в одном меню</h2>
+        <p>Переключай вкладки, чтобы посмотреть ключевые категории клиента.</p>
+      </div>
+
+      <div class="modules-shell" data-reveal>
+        <div class="tabs" data-tabs aria-label="Категории модулей" hidden>
+          <button class="tab-btn" type="button" aria-controls="tab-combat">Combat</button>
+          <button class="tab-btn" type="button" aria-controls="tab-visuals">Visuals</button>
+          <button class="tab-btn" type="button" aria-controls="tab-movement">Movement</button>
+          <button class="tab-btn" type="button" aria-controls="tab-utility">World &amp; HUD</button>
+        </div>
+
+        <!-- Combat -->
+        <div class="module-panel" id="tab-combat">
+          <div class="module-copy">
+            <h3>Точный контроль стрельбы</h3>
+            <p>Настраивай легитную доводку с плавным сглаживанием или агрессивный конфиг под быстрые дуэли.</p>
+            <div class="module-list">
+              <div class="module-chip"><i></i> Плавный Aimbot</div>
+              <div class="module-chip"><i></i> Silent Aim + FOV</div>
+              <div class="module-chip"><i></i> Выбор кости цели</div>
+              <div class="module-chip"><i></i> Triggerbot с задержкой</div>
+              <div class="module-chip"><i></i> Проверка видимости</div>
+              <div class="module-chip"><i></i> Фильтр команд</div>
+            </div>
+          </div>
+          <div class="ui-mock">
+            <div class="ui-top">
+              <div class="ui-dots"><span></span><span></span><span></span></div>
+              <span>Specter · Combat</span>
+            </div>
+            <div class="ui-rows">
+              <div class="ui-row"><span>Aimbot</span><div class="toggle on"></div></div>
+              <div class="ui-row"><span>Silent Aim</span><div class="toggle on"></div></div>
+              <div class="ui-row"><span>Smoothing</span><div class="slider-bar"><b style="width:68%"></b></div></div>
+              <div class="ui-row"><span>FOV Radius</span><div class="slider-bar"><b style="width:45%"></b></div></div>
+              <div class="ui-row"><span>Visible Check</span><div class="toggle on"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Visuals -->
+        <div class="module-panel" id="tab-visuals">
+          <div class="module-copy">
+            <h3>Полная информация о карте</h3>
+            <p>Чистые боксы, скелеты, полоски HP и индикаторы дистанции с полной кастомизацией палитры.</p>
+            <div class="module-list">
+              <div class="module-chip"><i></i> 2D / Corner Boxes</div>
+              <div class="module-chip"><i></i> Skeleton &amp; Head Dot</div>
+              <div class="module-chip"><i></i> Health Bar &amp; Names</div>
+              <div class="module-chip"><i></i> Chams и градиенты</div>
+              <div class="module-chip"><i></i> Tracers &amp; Arrows</div>
+              <div class="module-chip"><i></i> Live ESP Preview</div>
+            </div>
+          </div>
+          <div class="ui-mock">
+            <div class="ui-top">
+              <div class="ui-dots"><span></span><span></span><span></span></div>
+              <span>Specter · Visuals</span>
+            </div>
+            <div class="ui-rows">
+              <div class="ui-row"><span>Player Boxes</span><div class="toggle on"></div></div>
+              <div class="ui-row"><span>Skeleton ESP</span><div class="toggle on"></div></div>
+              <div class="ui-row"><span>Health Bar</span><div class="toggle on"></div></div>
+              <div class="ui-row"><span>Render Distance</span><div class="slider-bar"><b style="width:82%"></b></div></div>
+              <div class="ui-row"><span>Team Colors</span><div class="toggle"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Movement -->
+        <div class="module-panel" id="tab-movement">
+          <div class="module-copy">
+            <h3>Свобода передвижения</h3>
+            <p>Ускорение, полёт, проход сквозь препятствия и защита от флинга с удобной активацией по бинду.</p>
+            <div class="module-list">
+              <div class="module-chip"><i></i> Speed &amp; Jump Power</div>
+              <div class="module-chip"><i></i> Управляемый Fly</div>
+              <div class="module-chip"><i></i> Noclip по бинду</div>
+              <div class="module-chip"><i></i> Anti-Fling защита</div>
+              <div class="module-chip"><i></i> Hold / Toggle режимы</div>
+              <div class="module-chip"><i></i> Возврат после смерти</div>
+            </div>
+          </div>
+          <div class="ui-mock">
+            <div class="ui-top">
+              <div class="ui-dots"><span></span><span></span><span></span></div>
+              <span>Specter · Movement</span>
+            </div>
+            <div class="ui-rows">
+              <div class="ui-row"><span>Speed Modifier</span><div class="toggle on"></div></div>
+              <div class="ui-row"><span>Flight Speed</span><div class="slider-bar"><b style="width:58%"></b></div></div>
+              <div class="ui-row"><span>Noclip</span><div class="toggle"></div></div>
+              <div class="ui-row"><span>Anti-Fling</span><div class="toggle on"></div></div>
+              <div class="ui-row"><span>Return on Death</span><div class="toggle on"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Utility -->
+        <div class="module-panel" id="tab-utility">
+          <div class="module-copy">
+            <h3>Атмосфера и интерфейс</h3>
+            <p>Меняй освещение, FOV камеры, эффекты мира и собирай собственный минималистичный HUD.</p>
+            <div class="module-list">
+              <div class="module-chip"><i></i> Camera FOV &amp; Time</div>
+              <div class="module-chip"><i></i> Watermark &amp; Keybinds</div>
+              <div class="module-chip"><i></i> Список игроков</div>
+              <div class="module-chip"><i></i> Workspace Explorer</div>
+              <div class="module-chip"><i></i> Визуальные эффекты</div>
+              <div class="module-chip"><i></i> FPS &amp; Media HUD</div>
+            </div>
+          </div>
+          <div class="ui-mock">
+            <div class="ui-top">
+              <div class="ui-dots"><span></span><span></span><span></span></div>
+              <span>Specter · World &amp; HUD</span>
+            </div>
+            <div class="ui-rows">
+              <div class="ui-row"><span>Watermark</span><div class="toggle on"></div></div>
+              <div class="ui-row"><span>Active Keybinds</span><div class="toggle on"></div></div>
+              <div class="ui-row"><span>Camera FOV</span><div class="slider-bar"><b style="width:74%"></b></div></div>
+              <div class="ui-row"><span>Custom Crosshair</span><div class="toggle on"></div></div>
+              <div class="ui-row"><span>Anti-Capture</span><div class="toggle on"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pricing -->
+    <section class="section" id="pricing">
+      <div class="section-head" data-reveal>
+        <div class="tag">Тарифы</div>
+        <h2>Выбери свой доступ</h2>
+        <p>Мгновенная выдача ключа и лоадера после оплаты. Все модули включены в каждый тариф.</p>
+      </div>
+
+      <div class="pricing-grid">
+        <div class="plan featured" data-reveal>
+          <div class="plan-banner">
+            <img src="assets/pricing-winter.jpg" width="960" height="539" loading="lazy" decoding="async" alt="Новогодняя зимняя сцена Specter">
+          </div>
+          <div class="plan-header">
+            <div>
+              <h3 class="plan-title">Specter Навсегда</h3>
+              <p class="plan-sub">Roblox · Все версии</p>
+            </div>
+            <div class="plan-price-col">
+              <span class="plan-per-day">Один платёж</span>
+              <div class="plan-price">200 ₽</div>
+            </div>
+          </div>
+          <ul class="plan-list">
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Полный доступ ко всему функционалу</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Все будущие обновления бесплатно</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Личный кабинет, конфиги и поддержка</li>
+          </ul>
+          <a class="btn btn-primary" href="https://funpay.com/users/7776085/" target="_blank" rel="noopener">Купить сейчас</a>
+        </div>
+
+        <div class="plan" data-reveal>
+          <div class="plan-banner">
+            <img src="assets/hero-winter.jpg" width="1920" height="995" loading="lazy" decoding="async" alt="Зимний ночной пейзаж Specter">
+          </div>
+          <div class="plan-header">
+            <div>
+              <h3 class="plan-title">Specter 180 дней</h3>
+              <p class="plan-sub">Roblox · Полгода</p>
+            </div>
+            <div class="plan-price-col">
+              <span class="plan-per-day">0,83 ₽ в день</span>
+              <div class="plan-price">150 ₽</div>
+            </div>
+          </div>
+          <ul class="plan-list">
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Полный доступ ко всему функционалу</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Автообновления в лоадере</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Личный кабинет, конфиги и поддержка</li>
+          </ul>
+          <a class="btn btn-glass" href="https://funpay.com/users/7776085/" target="_blank" rel="noopener">Выбрать</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Festive Garland between Pricing & FAQ -->
+    <div class="festive-garland" aria-hidden="true">
+      <svg viewBox="0 0 1000 96" fill="none">
+        <defs>
+          <radialGradient id="bulbGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#ffe599" stop-opacity="0.95"/>
+            <stop offset="45%" stop-color="#ffaa33" stop-opacity="0.45"/>
+            <stop offset="100%" stop-color="#ff9900" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <!-- Hanging cords -->
+        <path d="M22 24 Q260 92 500 22" stroke="#7c5633" stroke-width="3" stroke-linecap="round"/>
+        <path d="M500 22 Q740 92 978 24" stroke="#7c5633" stroke-width="3" stroke-linecap="round"/>
+        <!-- Wall mounts -->
+        <rect x="12" y="14" width="18" height="18" rx="3" fill="#8b4d2a" stroke="#c27a48" stroke-width="1.2"/>
+        <rect x="491" y="12" width="18" height="18" rx="3" fill="#8b4d2a" stroke="#c27a48" stroke-width="1.2"/>
+        <rect x="970" y="14" width="18" height="18" rx="3" fill="#8b4d2a" stroke="#c27a48" stroke-width="1.2"/>
+        <!-- Left arc lanterns -->
+        <g>
+          <circle cx="84" cy="48" r="22" fill="url(#bulbGlow)"/><rect x="81" y="38" width="6" height="5" fill="#4a3320"/><rect x="79" y="43" width="10" height="11" rx="2" fill="#ffd26a"/>
+          <circle cx="152" cy="62" r="22" fill="url(#bulbGlow)"/><rect x="149" y="52" width="6" height="5" fill="#4a3320"/><rect x="147" y="57" width="10" height="11" rx="2" fill="#ffd26a"/>
+          <circle cx="222" cy="70" r="22" fill="url(#bulbGlow)"/><rect x="219" y="60" width="6" height="5" fill="#4a3320"/><rect x="217" y="65" width="10" height="11" rx="2" fill="#ffd26a"/>
+          <circle cx="294" cy="70" r="22" fill="url(#bulbGlow)"/><rect x="291" y="60" width="6" height="5" fill="#4a3320"/><rect x="289" y="65" width="10" height="11" rx="2" fill="#ffd26a"/>
+          <circle cx="366" cy="61" r="22" fill="url(#bulbGlow)"/><rect x="363" y="51" width="6" height="5" fill="#4a3320"/><rect x="361" y="56" width="10" height="11" rx="2" fill="#ffd26a"/>
+          <circle cx="436" cy="45" r="22" fill="url(#bulbGlow)"/><rect x="433" y="35" width="6" height="5" fill="#4a3320"/><rect x="431" y="40" width="10" height="11" rx="2" fill="#ffd26a"/>
+        </g>
+        <!-- Right arc lanterns -->
+        <g>
+          <circle cx="564" cy="45" r="22" fill="url(#bulbGlow)"/><rect x="561" y="35" width="6" height="5" fill="#4a3320"/><rect x="559" y="40" width="10" height="11" rx="2" fill="#ffd26a"/>
+          <circle cx="634" cy="61" r="22" fill="url(#bulbGlow)"/><rect x="631" y="51" width="6" height="5" fill="#4a3320"/><rect x="629" y="56" width="10" height="11" rx="2" fill="#ffd26a"/>
+          <circle cx="706" cy="70" r="22" fill="url(#bulbGlow)"/><rect x="703" y="60" width="6" height="5" fill="#4a3320"/><rect x="701" y="65" width="10" height="11" rx="2" fill="#ffd26a"/>
+          <circle cx="778" cy="70" r="22" fill="url(#bulbGlow)"/><rect x="775" y="60" width="6" height="5" fill="#4a3320"/><rect x="773" y="65" width="10" height="11" rx="2" fill="#ffd26a"/>
+          <circle cx="848" cy="62" r="22" fill="url(#bulbGlow)"/><rect x="845" y="52" width="6" height="5" fill="#4a3320"/><rect x="843" y="57" width="10" height="11" rx="2" fill="#ffd26a"/>
+          <circle cx="916" cy="48" r="22" fill="url(#bulbGlow)"/><rect x="913" y="38" width="6" height="5" fill="#4a3320"/><rect x="911" y="43" width="10" height="11" rx="2" fill="#ffd26a"/>
+        </g>
+      </svg>
+    </div>
+
+    <!-- FAQ -->
+    <section class="section" id="faq" aria-labelledby="faq-title">
+      <div class="section-head" data-reveal>
+        <div class="tag">FAQ</div>
+        <h2 id="faq-title">Частые вопросы</h2>
+        <p>Коротко о запуске, безопасности и лицензии.</p>
+      </div>
+
+      <div class="faq-list">
+        <details class="faq-item" name="site-faq" data-reveal>
+          <summary class="faq-btn">
+            <span>Как быстро приходит доступ после оплаты?</span>
+            <span class="faq-plus" aria-hidden="true">+</span>
+          </summary>
+          <p class="faq-answer">Сразу после подтверждения заказа ты получаешь ключ активации и ссылку на лоадер. Вся настройка занимает меньше двух минут.</p>
+        </details>
+
+        <details class="faq-item" name="site-faq" data-reveal>
+          <summary class="faq-btn">
+            <span>На каких системах работает Specter?</span>
+            <span class="faq-plus" aria-hidden="true">+</span>
+          </summary>
+          <p class="faq-answer">Поддерживаются Windows 10 и Windows 11 (64-bit). Никаких дополнительных драйверов или сложной установки не требуется.</p>
+        </details>
+
+        <details class="faq-item" name="site-faq" data-reveal>
+          <summary class="faq-btn">
+            <span>Что делать, если я поменял ПК или переустановил Windows?</span>
+            <span class="faq-plus" aria-hidden="true">+</span>
+          </summary>
+          <p class="faq-answer">Ключ привязывается к железу при первом входе. Если ты сменил систему — просто напиши в поддержку, мы сбросим HWID.</p>
+        </details>
+
+        <details class="faq-item" name="site-faq" data-reveal>
+          <summary class="faq-btn">
+            <span>Нужно ли перекачивать клиент после обновлений Roblox?</span>
+            <span class="faq-plus" aria-hidden="true">+</span>
+          </summary>
+          <p class="faq-answer">Нет. Лоадер автоматически проверяет актуальность версии и сам загружает свежие оффсеты перед запуском.</p>
+        </details>
+
+        <details class="faq-item" name="site-faq" data-reveal>
+          <summary class="faq-btn">
+            <span>Влияет ли клиент на FPS в игре?</span>
+            <span class="faq-plus" aria-hidden="true">+</span>
+          </summary>
+          <p class="faq-answer">Оверлей работает аппаратно и оптимизирован под минимальное потребление CPU/GPU, поэтому кадры остаются стабильными.</p>
+        </details>
+      </div>
+    </section>
+
+    <!-- Final CTA -->
+    <section class="section section-final">
+      <div class="cta" data-reveal>
+        <div class="tag">Начать</div>
+        <h2>Готов попробовать Specter?</h2>
+        <p>Выбери подходящий тариф и получи доступ к клиенту уже через пару минут.</p>
+        <div class="cta-actions">
+          <a class="btn btn-primary" href="https://funpay.com/users/7776085/" target="_blank" rel="noopener">Перейти к покупке</a>
+          <a class="btn btn-glass" href="account.html">Вход по ключу</a>
+        </div>
+      </div>
+    </section>
+
   </div>
 </main>
 
 <footer>
   <div class="wrap footer-row">
     <div>© 2026 Specter. Все права защищены.</div>
-    <div>Roblox External · Key + HWID · <a href="account.html">Личный кабинет</a></div>
+    <div class="footer-links">
+      <a href="#modules">Модули</a>
+      <a href="#pricing">Тарифы</a>
+      <a href="account.html">Вход</a>
+      <a href="https://funpay.com/users/7776085/" target="_blank" rel="noopener">FunPay</a>
+    </div>
   </div>
 </footer>
 
 <script>
-(function () {
-  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const shell = document.querySelector('.logo-shell');
-  const visual = document.querySelector('.hero-visual');
-
-  if (shell && visual && !reduce) {
-    let tx = 0, ty = 0, cx = 0, cy = 0;
-    visual.addEventListener('pointermove', function (event) {
-      const rect = visual.getBoundingClientRect();
-      tx = Math.max(-1, Math.min(1, (event.clientX - (rect.left + rect.width / 2)) / Math.max(1, rect.width / 2)));
-      ty = Math.max(-1, Math.min(1, (event.clientY - (rect.top + rect.height / 2)) / Math.max(1, rect.height / 2)));
-    }, { passive: true });
-    visual.addEventListener('pointerleave', function () { tx = ty = 0; });
-    (function loop() {
-      cx += (tx - cx) * 0.08;
-      cy += (ty - cy) * 0.08;
-      shell.style.setProperty('--ry', (cx * 14).toFixed(2) + 'deg');
-      shell.style.setProperty('--rx', (-cy * 5).toFixed(2) + 'deg');
-      requestAnimationFrame(loop);
-    })();
+(function(){
+  var root = document.getElementById('menuCarousel');
+  if (!root) return;
+  var slides = Array.prototype.slice.call(root.querySelectorAll('.menu-slide'));
+  var pills = Array.prototype.slice.call(root.querySelectorAll('.menu-pill'));
+  var counter = root.querySelector('[data-counter]');
+  var idx = 0;
+  function show(n) {
+    idx = (n + slides.length) % slides.length;
+    slides.forEach(function(s, i){ s.classList.toggle('is-active', i === idx); });
+    pills.forEach(function(p, i){ p.setAttribute('aria-selected', i === idx ? 'true' : 'false'); });
+    if (counter) counter.textContent = (idx + 1) + ' / ' + slides.length;
   }
-
-  const items = document.querySelectorAll('.reveal');
-  if (!items.length) return;
-  if (reduce || !('IntersectionObserver' in window)) {
-    items.forEach(function (item) { item.classList.add('show'); });
-    return;
-  }
-  const observer = new IntersectionObserver(function (entries) {
-    entries.forEach(function (entry) {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('show');
-        observer.unobserve(entry.target);
-      }
-    });
-  }, { threshold: 0.12 });
-  items.forEach(function (item) { observer.observe(item); });
+  pills.forEach(function(p, i){ p.addEventListener('click', function(){ show(i); }); });
+  var prev = root.querySelector('[data-prev]');
+  var next = root.querySelector('[data-next]');
+  if (prev) prev.addEventListener('click', function(){ show(idx - 1); });
+  if (next) next.addEventListener('click', function(){ show(idx + 1); });
 })();
-</script>
-<script>
-(function () {
-  const slides = [
-    { src: 'showcase.jpg?v=21', title: 'Showcase', caption: 'HUD, watermark, bind list и ESP в игре' },
-    { src: 'silent.jpg?v=21', title: 'Silent', caption: 'Silent Aim, FOV, Tool FOV и Auto fire' },
-    { src: 'esp.jpg?v=21', title: 'ESP', caption: 'Boxes, Skeleton, Tracers, Chams и HP над игроком' },
-    { src: 'movement.jpg?v=21', title: 'Movement', caption: 'Speed, Noclip, Flight и Return after death' },
-    { src: 'world.jpg?v=21', title: 'World', caption: 'Camera FOV, Brightness, Time, Particles и Cosmetics' },
-    { src: 'players.jpg?v=21', title: 'Players', caption: 'Список игроков, Spectate, Teleport и Fling' },
-    { src: 'configs.jpg?v=21', title: 'Configs', caption: 'Save, Load, Delete и Auto-load профилей' },
-    { src: 'settings.jpg?v=21', title: 'Settings', caption: 'Клавиши меню, масштаб, Anti capture и выгрузка' }
-  ];
-  const stage = document.getElementById('carouselStage');
-  const image = document.getElementById('carouselImage');
-  const title = document.getElementById('carouselTitle');
-  const caption = document.getElementById('carouselCaption');
-  const thumbs = document.getElementById('carouselThumbs');
-  const lightbox = document.getElementById('lightbox');
-  const lightboxImage = document.getElementById('lightboxImage');
-  const lightboxCaption = document.getElementById('lightboxCaption');
-  let index = 0;
-  let touchX = null;
 
-  function render() {
-    const slide = slides[index];
-    image.src = slide.src;
-    image.alt = slide.title;
-    title.textContent = slide.title;
-    caption.textContent = slide.caption;
-    lightboxImage.src = slide.src;
-    lightboxImage.alt = slide.title;
-    lightboxCaption.textContent = slide.title + ' — ' + slide.caption;
-    thumbs.querySelectorAll('.thumb').forEach(function (thumb, thumbIndex) {
-      thumb.classList.toggle('active', thumbIndex === index);
+(function(){
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var c = document.getElementById('snowCanvas');
+  if (!c || !c.getContext) return;
+  var ctx = c.getContext('2d');
+  var w = 0, h = 0, flakes = [];
+  function resize() {
+    w = c.width = window.innerWidth;
+    h = c.height = window.innerHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+  for (var i = 0; i < 55; i++) {
+    flakes.push({
+      x: Math.random() * w,
+      y: Math.random() * h,
+      r: 0.9 + Math.random() * 2.1,
+      vy: 0.35 + Math.random() * 0.85,
+      vx: (Math.random() - 0.5) * 0.4,
+      a: 0.25 + Math.random() * 0.55,
+      phase: Math.random() * Math.PI * 2
     });
   }
-
-  function move(step) {
-    index = (index + step + slides.length) % slides.length;
-    render();
+  function tick() {
+    ctx.clearRect(0, 0, w, h);
+    for (var i = 0; i < flakes.length; i++) {
+      var f = flakes[i];
+      f.phase += 0.012;
+      f.y += f.vy;
+      f.x += f.vx + Math.sin(f.phase) * 0.3;
+      if (f.y > h + 5) { f.y = -5; f.x = Math.random() * w; }
+      if (f.x > w + 5) f.x = -5;
+      if (f.x < -5) f.x = w + 5;
+      ctx.beginPath();
+      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(235, 244, 255, ' + f.a + ')';
+      ctx.fill();
+    }
+    requestAnimationFrame(tick);
   }
-
-  function openLightbox() {
-    lightbox.classList.add('open');
-    lightbox.setAttribute('aria-hidden', 'false');
-    document.body.style.overflow = 'hidden';
-    render();
-  }
-
-  function closeLightbox() {
-    lightbox.classList.remove('open');
-    lightbox.setAttribute('aria-hidden', 'true');
-    document.body.style.overflow = '';
-  }
-
-  slides.forEach(function (slide, slideIndex) {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'thumb' + (slideIndex === 0 ? ' active' : '');
-    button.setAttribute('aria-label', slide.title);
-    const thumb = document.createElement('img');
-    thumb.src = slide.src;
-    thumb.alt = slide.title;
-    button.appendChild(thumb);
-    button.addEventListener('click', function () { index = slideIndex; render(); });
-    thumbs.appendChild(button);
-  });
-
-  document.getElementById('prevImage').addEventListener('click', function (event) { event.stopPropagation(); move(-1); });
-  document.getElementById('nextImage').addEventListener('click', function (event) { event.stopPropagation(); move(1); });
-  stage.addEventListener('click', function (event) {
-    if (event.target.closest('.carousel-arrow')) return;
-    openLightbox();
-  });
-  stage.addEventListener('touchstart', function (event) {
-    touchX = event.touches.length === 1 ? event.touches[0].clientX : null;
-  }, { passive: true });
-  stage.addEventListener('touchend', function (event) {
-    if (touchX === null || !event.changedTouches.length) { touchX = null; return; }
-    const delta = event.changedTouches[0].clientX - touchX;
-    touchX = null;
-    if (Math.abs(delta) > 42) move(delta < 0 ? 1 : -1);
-  });
-
-  document.getElementById('lightboxClose').addEventListener('click', closeLightbox);
-  document.getElementById('lightboxPrev').addEventListener('click', function (event) { event.stopPropagation(); move(-1); });
-  document.getElementById('lightboxNext').addEventListener('click', function (event) { event.stopPropagation(); move(1); });
-  lightbox.addEventListener('click', function (event) { if (event.target === lightbox) closeLightbox(); });
-  window.addEventListener('keydown', function (event) {
-    if (!lightbox.classList.contains('open')) return;
-    if (event.key === 'Escape') closeLightbox();
-    else if (event.key === 'ArrowLeft') move(-1);
-    else if (event.key === 'ArrowRight') move(1);
-  });
-
-  render();
+  tick();
 })();
 </script>
 </body>
