@@ -100,7 +100,9 @@ input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-glow)}
 .card{min-width:0;padding:18px;border:1px solid var(--line);border-radius:16px;background:var(--panel)}
 .card .label{font-size:10.5px;letter-spacing:1.4px;text-transform:uppercase;color:var(--dim);margin-bottom:7px}
 .card .big{font-size:22px;font-weight:700;color:#fff;overflow-wrap:anywhere}
+.card .key-value{font-size:15px;line-height:1.45;letter-spacing:.2px;word-break:break-all}
 .card .muted{font-size:12px;color:var(--muted);margin-top:4px}
+.key-copy{margin-top:10px;padding:7px 11px;font-size:11.5px}
 .mono{font-family:var(--mono)}
 .badge{display:inline-block;margin-top:9px;padding:3px 8px;border-radius:999px;font-size:10.5px;font-weight:650;background:#0a382c;color:#00f5b8}
 .badge.suspended{background:#3a3015;color:#f0c45a}
@@ -113,7 +115,7 @@ input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-glow)}
 .rows>div{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:11px 0;border-bottom:1px solid var(--line-soft)}
 .rows>div:last-child{border-bottom:0}
 .rows span{color:var(--muted);font-size:13px}
-.rows b{color:#e8e8ed;font-size:13.5px;font-weight:600;text-align:right;word-break:break-word}
+.rows b{color:#e8e8ed;font-size:13.5px;font-weight:600;text-align:right;word-break:break-word;overflow-wrap:anywhere}
 .update-box{display:flex;align-items:center;gap:16px;padding:18px;border:1px dashed var(--line);border-radius:12px;margin-bottom:16px;background:var(--panel-inset)}
 .update-icon{width:46px;height:46px;flex:none;border-radius:12px;background:var(--accent-soft);border:1px solid var(--line-accent);color:var(--accent-light);display:grid;place-items:center;font-size:22px}
 .update-box h3{margin:0 0 4px;font-size:14.5px}
@@ -190,8 +192,9 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);background:v
       <div class="cards">
         <div class="card">
           <div class="label">Ключ</div>
-          <div class="big mono" id="keyHint">—</div>
+          <div class="big mono key-value" id="keyHint">—</div>
           <div class="badge" id="statusBadge">active</div>
+          <button class="btn btn-ghost btn-small key-copy" id="copyKey" type="button">Скопировать ключ</button>
         </div>
         <div class="card">
           <div class="label">Подписка</div>
@@ -289,11 +292,11 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);background:v
     loginCard.hidden = true;
     dashboard.hidden = false;
     setError('');
-    const keyHint = license.keyHint || '—';
+    const fullKey = license.key || license.keyHint || '—';
     const days = license.daysLeft;
     const daysText = days === null ? 'Бессрочно' : (days === 0 ? 'Истекла' : days + ' дней');
     const statusText = license.status === 'active' ? 'Активен' : license.status === 'suspended' ? 'Приостановлен' : license.status === 'banned' ? 'Забанен' : license.status;
-    document.getElementById('keyHint').textContent = keyHint;
+    document.getElementById('keyHint').textContent = fullKey;
     document.getElementById('daysLeft').textContent = daysText;
     document.getElementById('expiresAt').textContent = formatDate(license.expiresAt);
     document.getElementById('machines').textContent = license.machines ?? 0;
@@ -304,7 +307,7 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);background:v
     document.getElementById('rowStatus').textContent = statusText;
     document.getElementById('rowExpires').textContent = formatDate(license.expiresAt);
     document.getElementById('rowDays').textContent = daysText;
-    document.getElementById('rowKey').textContent = keyHint;
+    document.getElementById('rowKey').textContent = fullKey;
   }
 
   async function downloadUpdate(button) {
@@ -401,6 +404,20 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);background:v
     dashboard.hidden = true;
     loginCard.hidden = false;
     setError('');
+  });
+
+  const copyButton = document.getElementById('copyKey');
+  copyButton.addEventListener('click', async function () {
+    const value = document.getElementById('keyHint').textContent.trim();
+    if (!value || value === '—') return;
+    try {
+      await navigator.clipboard.writeText(value);
+      const label = copyButton.textContent;
+      copyButton.textContent = 'Скопировано';
+      setTimeout(function () { copyButton.textContent = label; }, 1500);
+    } catch (error) {
+      setError('Не удалось скопировать ключ');
+    }
   });
 
   document.querySelectorAll('.tab').forEach(function (tab) {
