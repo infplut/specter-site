@@ -494,17 +494,18 @@ footer{border-top:1px solid var(--line-soft);padding:20px 0 30px;color:#666670;f
     const chart = document.getElementById('visitChart');
     clearElement(chart);
     const daily = data.daily || [];
-    if (!daily.length) {
+    const chartDaily = daily.length > 90 ? daily.slice(-90) : daily;
+    if (!chartDaily.length) {
       const empty = document.createElement('div');
       empty.className = 'visit-empty';
       empty.textContent = 'За этот период посещений нет.';
       chart.appendChild(empty);
     } else {
-      const max = Math.max.apply(null, daily.map(function (row) {
+      const max = Math.max.apply(null, chartDaily.map(function (row) {
         return Number(row.visits) || 0;
       }).concat([1]));
-      const labelStep = Math.max(1, Math.ceil(daily.length / 12));
-      daily.forEach(function (row, index) {
+      const labelStep = Math.max(1, Math.ceil(chartDaily.length / 12));
+      chartDaily.forEach(function (row, index) {
         const col = document.createElement('div');
         col.className = 'col';
         const bar = document.createElement('div');
@@ -514,7 +515,7 @@ footer{border-top:1px solid var(--line-soft);padding:20px 0 30px;color:#666670;f
         bar.title = formatDay(row.day) + ': ' + formatInt(visits) + ' посещений, ' +
           formatInt(row.pageviews) + ' просмотров, ' + formatInt(row.visitors) + ' уникальных';
         col.appendChild(bar);
-        if (index % labelStep === 0 || index === daily.length - 1) {
+        if (index % labelStep === 0 || index === chartDaily.length - 1) {
           const day = document.createElement('div');
           day.className = 'day';
           day.textContent = formatDay(row.day);
