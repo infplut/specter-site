@@ -254,7 +254,7 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);background:v
   function resolveApiBases(hostname) {
     return (hostname === 'localhost' || hostname === '127.0.0.1')
       ? ['http://127.0.0.1:8787']
-      : ['https://license.specter111.site', 'https://api.specter111.site'];
+      : ['https://api.specter111.site', 'https://license.specter111.site'];
   }
   const API_BASES = resolveApiBases(window.location.hostname);
   let activeApi = API_BASES[0];
