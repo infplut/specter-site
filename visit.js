@@ -1,7 +1,12 @@
 (function () {
   'use strict';
 
-  var API = 'https://license.specter111.site';
+  function resolveApiBase(hostname) {
+    return (hostname === 'localhost' || hostname === '127.0.0.1')
+      ? 'http://127.0.0.1:8787'
+      : 'https://license.specter111.site';
+  }
+  var API = resolveApiBase(window.location.hostname);
   var VISITOR_KEY = 'specter_visitor_id';
   var SESSION_KEY = 'specter_visit_session';
   var SESSION_TTL = 30 * 60 * 1000;

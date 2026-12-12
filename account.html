@@ -251,16 +251,56 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);background:v
 
 <script>
 (function () {
-  const API = 'https://license.specter111.site';
-  const TOKEN_KEY = 'specter_portal_token';
+  function resolveApiBase(hostname) {
+    return (hostname === 'localhost' || hostname === '127.0.0.1')
+      ? 'http://127.0.0.1:8787'
+      : 'https://license.specter111.site';
+  }
+  const API = resolveApiBase(window.location.hostname);
+  const SESSION_STORAGE_KEY = 'specter_portal_session';
+  const SESSION_TTL_MS = 15 * 60 * 1000;
   const loginCard = document.getElementById('loginCard');
   const dashboard = document.getElementById('dashboard');
   const loginForm = document.getElementById('loginForm');
   const keyInput = document.getElementById('keyInput');
   const loginButton = document.getElementById('loginButton');
   const loginError = document.getElementById('loginError');
+  let portalToken = '';
+  let lastUpdateMeta = null;
 
-  function token() { return sessionStorage.getItem(TOKEN_KEY) || ''; }
+  function token() {
+    if (portalToken) return portalToken;
+    try {
+      const raw = window.sessionStorage.getItem(SESSION_STORAGE_KEY);
+      if (!raw) return '';
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed.token === 'string' && parsed.token &&
+          Number.isFinite(parsed.expiresAt) && Date.now() < parsed.expiresAt) {
+        portalToken = parsed.token;
+        return portalToken;
+      }
+      window.sessionStorage.removeItem(SESSION_STORAGE_KEY);
+    } catch (error) { /* sessionStorage unavailable */ }
+    return '';
+  }
+  function setToken(value) {
+    portalToken = String(value || '');
+    try {
+      if (portalToken) {
+        window.sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify({
+          token: portalToken,
+          expiresAt: Date.now() + SESSION_TTL_MS
+        }));
+      } else {
+        window.sessionStorage.removeItem(SESSION_STORAGE_KEY);
+      }
+    } catch (error) { /* keep in memory fallback */ }
+  }
+  function clearToken() {
+    portalToken = '';
+    lastUpdateMeta = null;
+    try { window.sessionStorage.removeItem(SESSION_STORAGE_KEY); } catch (error) {}
+  }
   function setError(message) {
     loginError.textContent = message || '';
     loginError.hidden = !message;
@@ -311,6 +351,12 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);background:v
     document.getElementById('rowKey').textContent = fullKey;
   }
 
+  async function sha256Hex(buffer) {
+    if (!window.crypto || !window.crypto.subtle) return '';
+    const digest = await window.crypto.subtle.digest('SHA-256', buffer);
+    return Array.from(new Uint8Array(digest)).map(function (b) { return b.toString(16).padStart(2, '0'); }).join('');
+  }
+
   async function downloadUpdate(button) {
     const label = button.textContent;
     button.disabled = true;
@@ -324,16 +370,26 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);background:v
         try { data = await response.json(); } catch (error) { data = {}; }
         throw new Error(data.detail || data.error || 'Не удалось скачать файл');
       }
-      const blob = await response.blob();
+      const buffer = await response.arrayBuffer();
+      const expectedSha = (response.headers.get('x-specter-sha256') || (lastUpdateMeta && lastUpdateMeta.sha256) || '').toLowerCase();
+      if (expectedSha && /^[0-9a-f]{64}$/.test(expectedSha)) {
+        const actualSha = await sha256Hex(buffer);
+        if (actualSha && actualSha !== expectedSha) {
+          throw new Error('Контрольная сумма SHA-256 файла не совпала.');
+        }
+      }
+      const blob = new Blob([buffer], { type: 'application/zip' });
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
-      link.download = 'Specter-1.6.zip';
+      link.download = (lastUpdateMeta && lastUpdateMeta.file) ? lastUpdateMeta.file : 'Specter-1.6.zip';
       document.body.appendChild(link);
       link.click();
       link.remove();
       setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
-      document.getElementById('updateNote').textContent = 'Скачивание началось.';
+      document.getElementById('updateNote').textContent = expectedSha
+        ? 'Скачивание началось (SHA-256 проверен).'
+        : 'Скачивание началось.';
     } catch (error) {
       document.getElementById('updateNote').textContent = error.message;
     } finally {
@@ -345,14 +401,16 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);background:v
   async function loadUpdate() {
     try {
       const data = await request('/v1/portal/update');
+      lastUpdateMeta = data;
       document.getElementById('updateTitle').textContent = data.version ? ('Версия ' + data.version) : 'Новая версия пока не загружена';
       document.getElementById('updateText').textContent = data.notes || 'Когда выйдет обновление, здесь появится кнопка скачивания.';
       const button = document.getElementById('downloadButton');
       const size = data.size ? ' · ' + (data.size / 1048576).toFixed(1) + ' МБ' : '';
+      const shaHint = data.sha256 ? ' · SHA-256: ' + data.sha256.slice(0, 12) + '…' : '';
       button.disabled = !data.available;
       button.onclick = data.available ? function () { downloadUpdate(button); } : null;
       document.getElementById('updateNote').textContent = data.available
-        ? 'Доступна версия ' + (data.version || '') + size + '. Файл доступен только после входа по ключу.'
+        ? 'Доступна версия ' + (data.version || '') + size + shaHint + '. Файл доступен только после входа по ключу.'
         : 'Пока обновлений нет.';
     } catch (error) {
       document.getElementById('updateNote').textContent = error.message;
@@ -365,7 +423,7 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);background:v
       render(data.license);
       await loadUpdate();
     } catch (error) {
-      sessionStorage.removeItem(TOKEN_KEY);
+      clearToken();
       if (error.status === 401) setError('Сессия истекла. Войди по ключу заново.');
       else setError(error.message);
     }
@@ -383,7 +441,7 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);background:v
         method: 'POST',
         body: JSON.stringify({ key: key }),
       });
-      sessionStorage.setItem(TOKEN_KEY, data.token);
+      setToken(data.token);
       keyInput.value = '';
       render(data.license);
       await loadUpdate();
@@ -401,7 +459,7 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);background:v
   });
 
   document.getElementById('logoutButton').addEventListener('click', function () {
-    sessionStorage.removeItem(TOKEN_KEY);
+    clearToken();
     dashboard.hidden = true;
     loginCard.hidden = false;
     setError('');
