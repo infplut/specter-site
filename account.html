@@ -251,12 +251,13 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);background:v
 
 <script>
 (function () {
-  function resolveApiBase(hostname) {
+  function resolveApiBases(hostname) {
     return (hostname === 'localhost' || hostname === '127.0.0.1')
-      ? 'http://127.0.0.1:8787'
-      : 'https://license.specter111.site';
+      ? ['http://127.0.0.1:8787']
+      : ['https://license.specter111.site', 'https://api.specter111.site'];
   }
-  const API = resolveApiBase(window.location.hostname);
+  const API_BASES = resolveApiBases(window.location.hostname);
+  let activeApi = API_BASES[0];
   const SESSION_STORAGE_KEY = 'specter_portal_session';
   const SESSION_TTL_MS = 15 * 60 * 1000;
   const loginCard = document.getElementById('loginCard');
@@ -306,12 +307,12 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);background:v
     loginError.hidden = !message;
   }
 
-  async function request(path, options = {}) {
+  async function requestAt(base, path, options) {
     const headers = Object.assign({ Accept: 'application/json' }, options.headers || {});
     if (options.body) headers['Content-Type'] = 'application/json';
     const current = token();
     if (current) headers.Authorization = 'Bearer ' + current;
-    const response = await fetch(API + path, Object.assign({}, options, { headers }));
+    const response = await fetch(base + path, Object.assign({}, options, { headers }));
     let data = {};
     try { data = await response.json(); } catch (error) { data = {}; }
     if (!response.ok) {
@@ -321,6 +322,23 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);background:v
       throw failure;
     }
     return data;
+  }
+
+  async function request(path, options = {}) {
+    let networkError = null;
+    for (const base of API_BASES) {
+      try {
+        const data = await requestAt(base, path, options);
+        activeApi = base;
+        return data;
+      } catch (error) {
+        if (!error || error.name !== 'TypeError') throw error;
+        networkError = error;
+      }
+    }
+    const failure = new Error('Не удалось связаться с сервером. Отключи VPN/блокировщик, попробуй другой браузер или сеть.');
+    failure.cause = networkError;
+    throw failure;
   }
 
   function formatDate(value) {
@@ -362,7 +380,7 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);background:v
     button.disabled = true;
     button.textContent = 'Скачивание...';
     try {
-      const response = await fetch(API + '/v1/portal/download', {
+      const response = await fetch(activeApi + '/v1/portal/download', {
         headers: { Authorization: 'Bearer ' + token(), Accept: 'application/zip' },
       });
       if (!response.ok) {
