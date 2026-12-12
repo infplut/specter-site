@@ -352,8 +352,22 @@ footer{border-top:1px solid var(--line-soft);padding:20px 0 30px;color:#666670;f
       const keyCell = document.createElement('td');
       const keyText = document.createElement('span');
       keyText.className = 'mono key-text';
-      keyText.textContent = key.key_hint || '—';
-      keyCell.appendChild(keyText);
+      if (key.key) {
+        const formatted = formatKey(key.key);
+        keyText.textContent = formatted;
+        const copy = document.createElement('button');
+        copy.className = 'btn btn-ghost copy'; copy.type = 'button'; copy.textContent = 'copy';
+        copy.addEventListener('click', function () {
+          copyValue(formatted); copy.textContent = 'ok';
+          setTimeout(function () { copy.textContent = 'copy'; }, 1000);
+        });
+        keyCell.appendChild(keyText); keyCell.appendChild(copy);
+      } else {
+        keyText.textContent = key.key_hint || '—';
+        const hidden = document.createElement('div');
+        hidden.className = 'notice'; hidden.textContent = 'полный ключ недоступен';
+        keyCell.appendChild(keyText); keyCell.appendChild(hidden);
+      }
       const idLine = document.createElement('div');
       idLine.className = 'notice'; idLine.textContent = 'ID: ' + key.id;
       keyCell.appendChild(idLine);
@@ -444,7 +458,7 @@ footer{border-top:1px solid var(--line-soft);padding:20px 0 30px;color:#666670;f
   async function loadKeys() {
     showError('dashboardError', '');
     try {
-      const data = await api('/admin/keys');
+      const data = await api('/admin/keys?reveal=1');
       render(data.keys || []);
     } catch (error) {
       if (error.status !== 401) showError('dashboardError', error.message);
