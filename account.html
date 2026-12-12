@@ -416,6 +416,24 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);background:v
     }
   }
 
+  async function loadUpdateInfo() {
+    try {
+      const data = await request('/v1/portal/update-info');
+      lastUpdateMeta = data;
+      document.getElementById('updateTitle').textContent = data.version ? ('Версия ' + data.version) : 'Новая версия пока не загружена';
+      document.getElementById('updateText').textContent = data.notes || 'Когда выйдет обновление, здесь появится кнопка скачивания.';
+      const button = document.getElementById('downloadButton');
+      button.disabled = true;
+      button.onclick = null;
+      const size = data.size ? ' · ' + (data.size / 1048576).toFixed(1) + ' МБ' : '';
+      document.getElementById('updateNote').textContent = data.available
+        ? 'Доступна версия ' + (data.version || '') + size + '. Войди по ключу, чтобы скачать.'
+        : 'Обновлений пока нет.';
+    } catch (error) {
+      /* keep the static pre-login state */
+    }
+  }
+
   async function loadUpdate() {
     try {
       const data = await request('/v1/portal/update');
@@ -508,6 +526,7 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);background:v
   });
 
   if (token()) refresh();
+  else loadUpdateInfo();
 })();
 </script>
 </body>
