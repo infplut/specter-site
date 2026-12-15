@@ -6,7 +6,8 @@
 <title>Specter — витрина HUD и обзор проекта</title>
 <meta name="description" content="Specter — обзор проекта и витрина отдельных HUD для Windows: оформление виджетов и управление медиа в браузере.">
 <meta name="theme-color" content="#090c12">
-<link rel="icon" href="favicon.ico?v=9">
+<link rel="icon" href="favicon.ico?v=10">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preload" href="assets/montserrat-bold.woff2" as="font" type="font/woff2" crossorigin>
 <script src="site.js?v=3" defer></script>
 <script src="visit.js?v=2" defer></script>
@@ -326,12 +327,17 @@ button { font: inherit; color: inherit; }
   width: 30px;
   height: 30px;
 }
-.brand-icon-wrap img {
-  transform: rotate(-10deg);
+.brand-icon-wrap .brand-bolt {
+  width: 28px;
+  height: 28px;
+  display: block;
+  color: #fff;
+  transform: rotate(-8deg);
   transition: transform 0.25s var(--ease);
+  filter: drop-shadow(0 0 10px rgba(255, 120, 70, 0.55));
 }
-.brand:hover .brand-icon-wrap img {
-  transform: rotate(-4deg) scale(1.05);
+.brand:hover .brand-icon-wrap .brand-bolt {
+  transform: rotate(-2deg) scale(1.08);
 }
 .santa-hat {
   position: absolute;
@@ -1703,6 +1709,8 @@ footer {
   .nav-outer { top: 12px; padding: 0 12px; }
   .nav-pill { min-height: 58px; padding: 6px 8px 6px 11px; border-radius: 15px; gap: 8px; }
   .brand img { width: 31px; height: 31px; }
+  .brand-icon-wrap { width: 26px; height: 26px; }
+  .brand-icon-wrap .brand-bolt { width: 25px; height: 25px; }
   .btn-nav { padding: 7px 13px; font-size: 13px; }
   .hero { padding: 96px 0 14px; }
   .hero-badge { margin-bottom: 12px; }
@@ -1757,13 +1765,7 @@ footer {
   <header class="nav-pill">
     <a class="brand" href="#top">
       <span class="brand-icon-wrap">
-        <img src="assets/specter-mark.webp" width="28" height="28" alt="">
-        <svg class="santa-hat" viewBox="0 0 36 28" fill="none" aria-hidden="true">
-          <path d="M5 19 C9 7, 21 3, 30 9 C27 12, 26 15, 25 19 Z" fill="#e11d48"/>
-          <path d="M12 10 C18 6, 24 6, 29 9" stroke="#fb7185" stroke-width="1.5" stroke-linecap="round" opacity="0.65"/>
-          <rect x="3" y="17" width="24" height="5.5" rx="2.75" fill="#f8fafc"/>
-          <circle cx="31" cy="10.5" r="3.4" fill="#ffffff"/>
-        </svg>
+        <svg class="brand-bolt" viewBox="0 0 64 64" aria-hidden="true"><path fill="currentColor" d="M42 3 11 37h16.5L20 61l33-37H36.5L42 3z"/></svg>
       </span>
       <span>Specter</span>
     </a>

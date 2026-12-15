@@ -6,7 +6,8 @@
 <title>Вход — Specter</title>
 <meta name="description" content="Вход по ключу Specter: статус подписки, срок действия и обновления.">
 <meta name="theme-color" content="#070708">
-<link rel="icon" href="favicon.ico?v=9">
+<link rel="icon" href="favicon.ico?v=10">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <script src="visit.js?v=2" defer></script>
 <style>
 @font-face{
@@ -45,7 +46,8 @@ a{color:inherit;text-decoration:none}
 header{position:sticky;top:0;z-index:30;background:#0d0d10ed;backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
 .nav{min-height:72px;display:flex;align-items:center;justify-content:space-between;gap:16px}
 .brand{display:flex;align-items:center;gap:10px;flex:none;font:700 18px/1 Montserrat,system-ui,sans-serif}
-.brand img{width:36px;height:36px;border-radius:10px;object-fit:cover;box-shadow:0 0 0 1px #ffffff1f,0 0 18px var(--accent-glow)}
+.brand-bolt{width:26px;height:26px;flex:none;transform:rotate(-8deg);transition:transform .25s ease}
+.brand:hover .brand-bolt{transform:rotate(-2deg) scale(1.08)}
 .nav-links{display:flex;align-items:center;gap:clamp(8px,1.7vw,24px);color:var(--muted);font-size:13.5px}
 .nav-links a{padding:9px 10px;border:1px solid transparent;border-radius:10px}
 .nav-links a:hover{color:#fff}
@@ -64,64 +66,135 @@ main{flex:1;display:grid;align-items:center;padding:clamp(30px,6vw,80px) 0;posit
 h1{margin:0;font:700 clamp(30px,4.4vw,50px)/1.12 Montserrat,system-ui,sans-serif;letter-spacing:-.04em}
 h2{margin:0 0 14px;font-size:18px}
 p{margin:0;color:var(--muted)}
-.login-layout{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:16px}
-.login-intro,.login-card{min-width:0;padding:clamp(22px,4vw,44px);border:1px solid var(--line);border-radius:24px}
-.login-intro{
-  display:grid;align-content:center;justify-items:start;
-  background:
-    linear-gradient(#ffffff09 1px,transparent 1px) center / 36px 36px,
-    linear-gradient(90deg,#ffffff09 1px,transparent 1px) center / 36px 36px,
-    radial-gradient(ellipse at 13% 0%,var(--accent-glow),transparent 70%),
-    linear-gradient(145deg,#1b1410,var(--panel-inset));
-  box-shadow:inset 0 1px #ffb37e14;
-}
-.login-mark{display:block;width:96px;height:96px;margin-bottom:21px;border:1px solid #f8dfb15c;border-radius:50%;box-shadow:0 0 0 6px var(--accent-soft),0 14px 36px #0009;object-fit:cover}
-.login-wordmark{margin:0 0 6px;color:var(--text);font:700 clamp(30px,5vw,50px)/1.12 Montserrat,system-ui,sans-serif;letter-spacing:-.04em}
-.login-intro p{max-width:29ch}
-.login-card{
-  border-color:var(--line-accent);
-  background:linear-gradient(145deg,#171211,var(--panel) 78%);
-  box-shadow:inset 0 1px #ffb37e16,0 25px 70px #0006;
-}
-.login-card p{margin:10px 0 22px;color:var(--muted);font-size:14px}
-label{display:block;margin-bottom:7px;color:var(--text);font-size:13px;font-weight:650}
-input{
-  display:block;width:100%;min-height:52px;padding:12px 14px;border-radius:11px;border:1px solid #56565d;
-  background:var(--panel-inset);color:var(--text);font:1rem/1.4 var(--mono);
-}
-input::placeholder{color:var(--dim);opacity:1}
-input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-glow)}
-.login-card .btn{width:100%;min-height:49px;margin-top:14px}
-.error{padding:10px 12px;border-radius:9px;background:#2a1114;border:1px solid #71242b;color:#ffb3b8;font-size:13px;margin-top:12px}
+/* login view: light minimal (dark dashboard below is untouched) */
+body.login-light{background:#f4f4f1;color:#111114}
+body.login-light:before{display:none}
+body.login-light header{background:#f4f4f1e6;border-bottom-color:#e4e4e0}
+body.login-light .brand{color:#111114}
+body.login-light .nav-links{color:#5d5d63}
+body.login-light .nav-links a:hover{color:#111114}
+body.login-light .nav-links [aria-current="page"]{color:#111114;border-color:#d8d8d4;background:#e9e9e5}
+body.login-light .btn-ghost{background:#fff;border-color:#dcdcd8;color:#17171a}
+body.login-light .btn-ghost:hover{border-color:#b5b5b0;background:#fff}
+body.login-light footer{background:#efefeb;border-top-color:#e4e4e0;color:#7c7c82}
+body.login-light .footer-row a:hover{color:#111114}
+body.login-light main{padding:clamp(30px,5vw,64px) 0;align-items:start}
+.login-layout{display:block}
+.login-card{width:min(440px,100%);margin:0 auto}
+.signin-eyebrow{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 0 12px;color:#17171b;font:600 14px/1.4 system-ui,sans-serif}
+.signin-eyebrow svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#login-title{margin:0 0 clamp(26px,5vw,38px);color:#0c0c0f;font:700 clamp(32px,8vw,48px)/1.06 Montserrat,system-ui,sans-serif;letter-spacing:-.045em;text-align:center;white-space:nowrap}
+.login-card label{display:flex;align-items:center;gap:8px;margin:0 0 8px;color:#15151a;font-size:14px;font-weight:600}
+.login-card label svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.key-field{display:flex;align-items:center;gap:6px;padding:0 8px 0 16px;border:1px solid #d8d8d4;border-radius:13px;background:#fff;box-shadow:0 1px 2px #0000000a;transition:border-color .2s ease,box-shadow .2s ease}
+.key-field:focus-within{border-color:#111114;box-shadow:0 0 0 3px #11111414}
+.key-field input{flex:1;min-width:0;min-height:50px;padding:0;border:0;border-radius:0;background:transparent;color:#101013;font:500 15px/1.4 var(--mono);letter-spacing:.03em;outline:none;box-shadow:none!important}
+.key-field input::placeholder{color:#9c9ca2;opacity:1;letter-spacing:.02em}
+.key-paste{flex:none;height:32px;padding:0 12px;border:0;border-radius:9px;background:#f0f0ed;color:#3c3c42;font:600 12px/1 system-ui,sans-serif;cursor:pointer;transition:background .2s,color .2s}
+.key-paste:hover{background:#e4e4e0;color:#111114}
+.key-clear{flex:none;display:grid;place-items:center;width:30px;height:30px;padding:0;border:0;border-radius:8px;background:transparent;color:#8b8b91;cursor:pointer;transition:color .2s,background .2s}
+.key-clear:hover{color:#111114;background:#f0f0ed}
+.key-clear svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.key-field.invalid{border-color:#d8424f;box-shadow:0 0 0 3px #d8424f26;animation:shake .38s ease}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}
+.field-foot{display:flex;justify-content:flex-end;margin:10px 2px 0}
+.note-buy{color:#2e2e33;font-size:13px;font-weight:600;white-space:nowrap}
+.note-buy:hover{color:#000;text-decoration:underline}
+.continue-divider{display:flex;align-items:center;gap:12px;margin:24px 0 14px;color:#55555b;font:500 13px/1 system-ui,sans-serif}
+.continue-divider:before,.continue-divider:after{content:"";flex:1;border-top:1px dashed #b9b9b4}
+.login-card .btn{width:100%;min-height:50px;margin-top:0}
+.login-submit{border-radius:13px;background:#101013;border:1px solid #101013;color:#fff;box-shadow:0 8px 22px #0000001f;font:650 15px/1.4 system-ui,sans-serif}
+.login-submit:not(:disabled):hover{background:#1d1d21;box-shadow:0 10px 26px #0000002b}
+.login-submit .spinner{display:none;width:16px;height:16px;border-radius:50%;border:2px solid #ffffff59;border-top-color:#fff;animation:spin .7s linear infinite}
+.login-submit.busy .spinner{display:inline-block}
+@keyframes spin{to{transform:rotate(360deg)}}
+.error{position:relative;padding:11px 13px 11px 38px;border-radius:12px;background:#fdeeee;border:1px solid #f0c3c6;color:#a0232d;font-size:13px;margin-top:14px}
+.error:before{content:"!";position:absolute;left:12px;top:50%;transform:translateY(-50%);width:17px;height:17px;border-radius:50%;background:#d8424f;color:#fff;font:800 12px/17px system-ui,sans-serif;text-align:center}
 .note{margin-top:16px;color:var(--dim);font-size:12px;line-height:1.5}
-.login-card .note{padding-top:13px;border-top:1px solid var(--line)}
-.dashboard{display:grid;gap:18px}
-.dash-head{display:flex;align-items:end;justify-content:space-between;gap:16px;flex-wrap:wrap}
-.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.card{min-width:0;padding:18px;border:1px solid var(--line);border-radius:16px;background:var(--panel)}
-.card .label{font-size:10.5px;letter-spacing:1.4px;text-transform:uppercase;color:var(--dim);margin-bottom:7px}
-.card .big{font-size:22px;font-weight:700;color:#fff;overflow-wrap:anywhere}
-.card .key-value{font-size:15px;line-height:1.45;letter-spacing:.2px;word-break:break-all}
-.card .muted{font-size:12px;color:var(--muted);margin-top:4px}
-.key-copy{margin-top:10px;padding:7px 11px;font-size:11.5px}
+.login-card>.note{margin-top:18px;text-align:center;color:#86868c}
+/* decorative background for the login view */
+.login-bg{display:none}
+body.login-light .login-bg{display:block;position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.login-bg .grid{position:absolute;inset:0;background-image:radial-gradient(#16162a16 1.1px,transparent 1.3px);background-size:26px 26px;-webkit-mask-image:radial-gradient(ellipse 70% 62% at 50% 44%,#000 0,transparent 78%);mask-image:radial-gradient(ellipse 70% 62% at 50% 44%,#000 0,transparent 78%)}
+.login-bg .orb{position:absolute;border-radius:50%;filter:blur(72px);will-change:transform}
+.login-bg .orb-a{width:48vw;height:48vw;min-width:340px;min-height:340px;left:-12vw;top:-16vw;background:radial-gradient(circle,#ffb1d3,#ffe0cc 58%,transparent 74%);opacity:.6;animation:bgFloatA 19s ease-in-out infinite alternate}
+.login-bg .orb-b{width:40vw;height:40vw;min-width:300px;min-height:300px;right:-10vw;top:18vh;background:radial-gradient(circle,#d3c4ff,#ece2ff 58%,transparent 74%);opacity:.55;animation:bgFloatB 23s ease-in-out infinite alternate}
+.login-bg .orb-c{width:32vw;height:32vw;min-width:260px;min-height:260px;left:26vw;bottom:-14vh;background:radial-gradient(circle,#ffd6a6,#fff1de 58%,transparent 74%);opacity:.5;animation:bgFloatC 27s ease-in-out infinite alternate}
+.login-bg .emblem{position:absolute;left:50%;top:50%;width:min(62vmin,560px);height:auto;transform:translate(-50%,-50%) rotate(-10deg);opacity:.1;filter:grayscale(1) blur(1px) contrast(1.25);mix-blend-mode:multiply;-webkit-mask-image:radial-gradient(circle at 50% 50%,#000 42%,transparent 70%);mask-image:radial-gradient(circle at 50% 50%,#000 42%,transparent 70%);animation:bgEmblem 32s ease-in-out infinite alternate}
+.login-bg .spark{position:absolute;width:6px;height:6px;border-radius:50%;background:#ff6aa9;box-shadow:0 0 12px #ff6aa9;opacity:.55;animation:bgTwinkle 4.2s ease-in-out var(--t,0s) infinite}
+.login-bg .spark:nth-of-type(3n){background:#8b5cf6;box-shadow:0 0 12px #8b5cf6}
+.login-bg .spark:nth-of-type(3n+1){background:#ff8a3c;box-shadow:0 0 12px #ff8a3c}
+@keyframes bgFloatA{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(5vw,4vh,0) scale(1.08)}}
+@keyframes bgFloatB{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(-5vw,-3vh,0) scale(1.1)}}
+@keyframes bgFloatC{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(4vw,-5vh,0) scale(1.07)}}
+@keyframes bgEmblem{from{transform:translate(-50%,-50%) rotate(-10deg) scale(1)}to{transform:translate(-50%,-52%) rotate(-4deg) scale(1.04)}}
+@keyframes bgTwinkle{0%,100%{opacity:0;transform:translateY(0) scale(.6)}50%{opacity:.65;transform:translateY(-14px) scale(1)}}
+/* dashboard (after login): light rose layout */
+body.login-light.in-dashboard .login-bg{display:none}
+body.login-light.in-dashboard{background:#f6f3f2}
+.dashboard{display:grid;gap:22px}
+.dash-head h1{margin:0 0 4px;color:#17141a;font:700 clamp(24px,3.4vw,34px)/1.15 Montserrat,system-ui,sans-serif;letter-spacing:-.035em}
+.dash-head h1 span{color:#c56f83}
+.dash-head p{color:#8b8086;font-size:14px}
+.dash-grid{display:grid;grid-template-columns:270px minmax(0,1fr);gap:18px;align-items:start}
+.side{display:grid;gap:14px}
+.side-card{padding:16px;border:1px solid #ebe5e4;border-radius:18px;background:#fbfaf9;box-shadow:0 1px 2px #00000008}
+.side-profile{display:flex;align-items:center;gap:12px;padding-bottom:14px;margin-bottom:12px;border-bottom:1px solid #f0eaea}
+.side-avatar{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#ff2e88,#ff7a3c 55%,#8b5cf6);color:#fff;box-shadow:0 6px 16px #ff2e8833}
+.side-avatar svg{width:22px;height:22px}
+.side-who{min-width:0;flex:1}
+.side-who b{display:block;color:#1c181d;font-size:14.5px;line-height:1.25}
+.side-who span{display:block;margin-top:2px;color:#9a9095;font-size:12px}
+.side-who span b{display:inline;color:#c56f83;font-weight:650}
+.badge{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;font-size:11px;font-weight:650;line-height:1.2;background:#f4e7e9;color:#b2526a;white-space:nowrap}
+.badge:before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.badge.suspended{background:#f7efe1;color:#a67a2c}
+.badge.banned,.badge.expired{background:#fbe6e7;color:#c0394a}
+.side-nav{display:grid;gap:6px}
+.side-item{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border:0;border-radius:11px;background:transparent;color:#5f555c;font:600 13.5px/1.2 system-ui,sans-serif;text-align:left;cursor:pointer;transition:background .2s,color .2s}
+.side-item svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;opacity:.75}
+.side-item:hover{background:#f4eeee;color:#1c181d}
+.side-item.is-active{background:#f6e9ec;color:#b2526a}
+.side-help b{display:block;color:#1c181d;font-size:13.5px;margin-bottom:3px}
+.side-help p{color:#8b8086;font-size:12px;line-height:1.45}
+.side-help-btns{display:flex;gap:8px;margin-top:12px}
+.side-btn{flex:1;display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:8px 10px;border-radius:10px;border:1px solid #ebe5e4;background:#f4eeee;color:#4d4449;font:600 12.5px/1 system-ui,sans-serif;cursor:pointer;transition:background .2s,color .2s,border-color .2s}
+.side-btn:hover{border-color:#e5cfd4;background:#f6e9ec;color:#b2526a}
+.dash-main{display:grid;gap:16px;min-width:0}
+.d-card{min-width:0;padding:20px 22px;border:1px solid #ebe5e4;border-radius:18px;background:#fbfaf9;box-shadow:0 1px 2px #00000008;scroll-margin-top:96px}
+.d-card-head{display:flex;align-items:flex-start;gap:10px;padding-bottom:14px;border-bottom:1px solid #f0eaea}
+.d-card-head h2{margin:0 0 2px;color:#1c181d;font-size:15.5px;font-weight:700}
+.d-card-head p{margin:0;color:#8b8086;font-size:12.5px}
+.d-ic{flex:none;display:inline-grid;place-items:center;width:18px;height:18px;margin-top:1px}
+.d-ic svg,.d-col-top svg,.sub-until svg,.d-download svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.d-row{display:flex;align-items:center;gap:12px;padding:14px 0}
+.d-row .d-ic{color:#7a7075}
+.d-row-body{flex:1;min-width:0}
+.d-row-body small{display:block;color:#8b8086;font-size:12px;margin-bottom:2px}
+.d-row-body b{display:block;color:#1c181d;font-size:15.5px;font-weight:650;letter-spacing:.02em;overflow-wrap:anywhere}
+.d-btn-soft{flex:none;padding:10px 16px;border:1px solid #efe0e3;border-radius:11px;background:#f7ecee;color:#b2526a;font:650 12.5px/1.2 system-ui,sans-serif;cursor:pointer;white-space:nowrap;transition:background .2s,color .2s}
+.d-btn-soft:hover{background:#f2dde1;color:#9c4259}
+.d-cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding-top:14px;border-top:1px solid #f0eaea}
+.d-col{min-width:0;padding:0 4px}
+.d-col+.d-col{padding-left:16px;border-left:1px solid #f0eaea}
+.d-col-top{display:flex;align-items:center;gap:6px;color:#8b8086;font-size:12px;margin-bottom:4px}
+.d-col-top svg{width:13px;height:13px;opacity:.85}
+.d-col b{display:block;color:#1c181d;font-size:15px;font-weight:650;overflow-wrap:anywhere}
+.d-col .mono{font-size:13px}
+.d-hint{margin-top:14px;color:#a2989d;font-size:12px;line-height:1.45}
+.d-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 .mono{font-family:var(--mono)}
-.badge{display:inline-block;margin-top:9px;padding:3px 8px;border-radius:999px;font-size:10.5px;font-weight:650;background:#0a382c;color:#00f5b8}
-.badge.suspended{background:#3a3015;color:#f0c45a}
-.badge.banned,.badge.expired{background:#3a1518;color:#ff8b91}
-.tabs{display:flex;gap:8px;border-bottom:1px solid var(--line-soft);padding-bottom:0}
-.tab{padding:11px 14px;border:0;background:transparent;color:var(--muted);font:inherit;cursor:pointer;border-bottom:2px solid transparent}
-.tab.active{color:#fff;border-bottom-color:var(--accent)}
-.panel{min-width:0;padding:20px;border:1px solid var(--line);border-radius:16px;background:var(--panel)}
-.rows{display:grid;gap:0;margin-top:8px}
-.rows>div{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:11px 0;border-bottom:1px solid var(--line-soft)}
-.rows>div:last-child{border-bottom:0}
-.rows span{color:var(--muted);font-size:13px}
-.rows b{color:#e8e8ed;font-size:13.5px;font-weight:600;text-align:right;word-break:break-word;overflow-wrap:anywhere}
-.update-box{display:flex;align-items:center;gap:16px;padding:18px;border:1px dashed var(--line);border-radius:12px;margin-bottom:16px;background:var(--panel-inset)}
-.update-icon{width:46px;height:46px;flex:none;border-radius:12px;background:var(--accent-soft);border:1px solid var(--line-accent);color:var(--accent-light);display:grid;place-items:center;font-size:22px}
-.update-box h3{margin:0 0 4px;font-size:14.5px}
-.update-box p{margin:0;color:var(--muted);font-size:12.5px}
-.update-note{margin-top:12px;color:var(--dim);font-size:12px}
+.sub-big{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:16px 0 2px}
+.sub-big b{display:block;color:#1c181d;font-size:22px;font-weight:700;line-height:1.2;letter-spacing:-.01em}
+.sub-until{display:flex;align-items:center;gap:6px;margin-top:6px;color:#8b8086;font-size:12.5px}
+.d-download{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:46px;margin-top:16px;border:1px solid #c46a7e;border-radius:12px;background:#c46a7e;color:#fff;font:650 14px/1.2 system-ui,sans-serif;cursor:pointer;transition:background .2s,border-color .2s,box-shadow .2s}
+.d-download svg{width:16px;height:16px;stroke-width:2}
+.d-download:not(:disabled):hover{background:#b65c72;border-color:#b65c72;box-shadow:0 8px 20px #c46a7e33}
+.d-download:disabled{opacity:.5;cursor:not-allowed}
+.d-note{margin-top:12px;color:#8b8086;font-size:12px;line-height:1.45}
+.d-note.center{text-align:center}
+.d-note a{color:#c56f83;font-weight:600}
+.d-note a:hover{text-decoration:underline}
 footer{position:relative;z-index:1;border-top:1px solid var(--line);background:var(--panel-inset);padding:22px 0 26px;color:var(--dim);font-size:12px}
 .footer-row{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .footer-row a:hover{color:var(--text)}
@@ -129,24 +202,47 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);background:v
   .wrap{width:calc(100% - 28px)}
   .nav{min-height:64px;gap:8px}
   .nav-links a:not([aria-current="page"]){display:none}
-  .login-layout{grid-template-columns:minmax(0,1fr);gap:12px}
-  .login-intro{grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center}
-  .login-intro p{max-width:none}
-  .login-mark{width:62px;height:62px;margin:0}
-  .login-wordmark{font-size:27px}
-  .login-intro p:not(.login-wordmark){font-size:13px}
-  .cards{grid-template-columns:minmax(0,1fr)}
+  .dash-grid{grid-template-columns:minmax(0,1fr)}
+  .d-two{grid-template-columns:minmax(0,1fr)}
+  .d-cols{grid-template-columns:minmax(0,1fr);gap:12px}
+  .d-col+.d-col{padding-left:4px;border-left:0;padding-top:12px;border-top:1px solid #f0eaea}
+  .d-row{flex-wrap:wrap}
+  .d-btn-soft{width:100%}
+  .side-nav{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .side-item{justify-content:center;padding:10px 6px;font-size:12.5px}
+  .side-item svg{display:none}
 }
 @media(prefers-reduced-motion:reduce){
   .btn{transition:none}
   .btn:hover{transform:none}
+  .key-field.invalid{animation:none}
+  .login-submit .spinner{animation-duration:1.4s}
+  .login-bg .orb,.login-bg .emblem,.login-bg .spark{animation:none}
+  .login-bg .spark{opacity:.3}
 }
 </style>
 </head>
-<body>
+<body class="login-light">
+<div class="login-bg" aria-hidden="true">
+  <i class="orb orb-a"></i><i class="orb orb-b"></i><i class="orb orb-c"></i>
+  <div class="grid"></div>
+  <img class="emblem" src="assets/specter-emblem.webp" alt="">
+  <span class="spark" style="left:8%;top:18%;--t:0s"></span>
+  <span class="spark" style="left:92%;top:12%;--t:1.1s"></span>
+  <span class="spark" style="left:16%;top:72%;--t:2.3s"></span>
+  <span class="spark" style="left:85%;top:78%;--t:.6s"></span>
+  <span class="spark" style="left:28%;top:10%;--t:3.1s"></span>
+  <span class="spark" style="left:72%;top:88%;--t:1.8s"></span>
+  <span class="spark" style="left:6%;top:48%;--t:2.9s"></span>
+  <span class="spark" style="left:95%;top:52%;--t:.3s"></span>
+  <span class="spark" style="left:24%;top:88%;--t:1.5s"></span>
+  <span class="spark" style="left:76%;top:24%;--t:3.6s"></span>
+  <span class="spark" style="left:40%;top:8%;--t:.9s"></span>
+  <span class="spark" style="left:60%;top:94%;--t:2.6s"></span>
+</div>
 <header>
   <div class="wrap nav">
-    <a class="brand" href="/"><img src="assets/specter-mark.webp" width="36" height="36" alt=""><span>Specter</span></a>
+    <a class="brand" href="/"><svg class="brand-bolt" viewBox="0 0 64 64" aria-hidden="true"><path fill="currentColor" d="M42 3 11 37h16.5L20 61l33-37H36.5L42 3z"/></svg><span>Specter</span></a>
     <nav class="nav-links" aria-label="Навигация">
       <a href="/#hud-demo">HUD-демо</a>
       <a href="/#modules">Модули</a>
@@ -160,83 +256,109 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);background:v
 <main>
   <div class="wrap">
     <section class="login-layout" id="loginCard" aria-labelledby="login-title">
-      <div class="login-intro">
-        <img class="login-mark" src="assets/specter-emblem-288.webp" width="96" height="96" alt="">
-        <div>
-          <p class="login-wordmark">Specter</p>
-          <p>Подписка и обновления в одном месте.</p>
-        </div>
-      </div>
       <div class="login-card">
-        <div class="eyebrow">Аккаунт Specter</div>
-        <h1 id="login-title">Вход по ключу</h1>
-        <p>Введи ключ, который ты получил после покупки.</p>
-        <form id="loginForm">
-          <label for="keyInput">Лицензионный ключ</label>
-          <input id="keyInput" type="text" placeholder="SPECTER-XXXXX-…" autocomplete="off" spellcheck="false" aria-describedby="key-note">
-          <button class="btn btn-primary" id="loginButton" type="submit">Войти</button>
+        <div class="signin-eyebrow">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 8l-4 4 4 4M6 12h10"></path></svg>
+          <span>Вход в Specter</span>
+        </div>
+        <h1 id="login-title">С возвращением.</h1>
+        <form id="loginForm" novalidate>
+          <label for="keyInput"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4"></circle><path d="m11 12 9-9m-3 3 3 3m-6 0 2 2"></path></svg>Лицензионный ключ</label>
+          <div class="key-field" id="keyField">
+            <input id="keyInput" type="text" placeholder="SPECTER-XXXXX-XXXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="key-note">
+            <button class="key-clear" id="keyClear" type="button" title="Очистить" aria-label="Очистить поле" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"></path></svg></button>
+            <button class="key-paste" id="keyPaste" type="button" title="Вставить ключ из буфера">Вставить</button>
+          </div>
+          <div class="field-foot"><a class="note-buy" href="https://funpay.com/users/7776085/" target="_blank" rel="noopener">Нет ключа? Купить</a></div>
+          <div class="continue-divider"><span>Вход</span></div>
+          <button class="btn btn-primary login-submit" id="loginButton" type="submit"><span class="spinner" aria-hidden="true"></span><span class="label">Войти</span></button>
         </form>
         <div class="error" id="loginError" role="alert" hidden></div>
-        <div class="note" id="key-note">Ключ не сохраняется в браузере. После входа остаётся только временная сессия на 12 часов.</div>
+        <p class="note" id="key-note">Ключ не сохраняется в браузере. После входа остаётся только временная сессия на 12 часов.</p>
       </div>
     </section>
 
     <section class="dashboard" id="dashboard" hidden>
       <div class="dash-head">
-        <div>
-          <div class="eyebrow">Ключ активен</div>
-          <h1>Твой Specter</h1>
-        </div>
-        <button class="btn btn-ghost btn-small" id="logoutButton" type="button">Выйти</button>
+        <h1>С возвращением, <span id="greetName">Specter</span></h1>
+        <p>Управляй ключом и обновлениями в одном месте.</p>
       </div>
 
-      <div class="cards">
-        <div class="card">
-          <div class="label">Ключ</div>
-          <div class="big mono key-value" id="keyHint">—</div>
-          <div class="badge" id="statusBadge">active</div>
-          <button class="btn btn-ghost btn-small key-copy" id="copyKey" type="button">Скопировать ключ</button>
-        </div>
-        <div class="card">
-          <div class="label">Подписка</div>
-          <div class="big" id="daysLeft">—</div>
-          <div class="muted" id="expiresAt">—</div>
-        </div>
-        <div class="card">
-          <div class="label">Привязано ПК</div>
-          <div class="big" id="machines">0</div>
-          <div class="muted">из <span id="maxMachines">1</span></div>
-        </div>
-      </div>
+      <div class="dash-grid">
+        <aside class="side">
+          <div class="side-card">
+            <div class="side-profile">
+              <span class="side-avatar" aria-hidden="true"><svg viewBox="0 0 64 64"><path fill="currentColor" d="M42 3 11 37h16.5L20 61l33-37H36.5L42 3z"/></svg></span>
+              <div class="side-who">
+                <b>Specter</b>
+                <span>ID: <b id="sideId">—</b></span>
+              </div>
+              <span class="badge" id="statusBadge">—</span>
+            </div>
+            <nav class="side-nav" aria-label="Разделы кабинета">
+              <button type="button" class="side-item is-active" data-scroll="panel-key"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4"></circle><path d="m11 12 9-9m-3 3 3 3m-6 0 2 2"></path></svg>Ключ</button>
+              <button type="button" class="side-item" data-scroll="panel-sub"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2.5"></rect><path d="M3 10.5h18M7 15h4"></path></svg>Подписка</button>
+              <button type="button" class="side-item" data-scroll="panel-dl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-4.5-4.5L12 15l4.5-4.5M5 19.5h14"></path></svg>Обновления</button>
+            </nav>
+          </div>
+          <div class="side-card side-help">
+            <b>Нужна помощь?</b>
+            <p>Сброс HWID, продление и вопросы по ключу — напиши продавцу.</p>
+            <div class="side-help-btns">
+              <a class="side-btn" href="https://funpay.com/users/7776085/" target="_blank" rel="noopener">FunPay</a>
+              <button class="side-btn" id="logoutButton" type="button">Выйти</button>
+            </div>
+          </div>
+        </aside>
 
-      <div class="tabs">
-        <button class="tab active" data-tab="account" type="button">Подписка</button>
-        <button class="tab" data-tab="updates" type="button">Обновления</button>
-      </div>
+        <div class="dash-main">
+          <div class="d-card" id="panel-key">
+            <div class="d-card-head">
+              <span class="d-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.6"></circle><path d="M4.5 20c.8-3.6 3.8-5.5 7.5-5.5s6.7 1.9 7.5 5.5"></path></svg></span>
+              <div><h2>Данные ключа</h2><p>Информация о лицензии и привязке к ПК</p></div>
+            </div>
+            <div class="d-row">
+              <span class="d-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4"></circle><path d="m11 12 9-9m-3 3 3 3m-6 0 2 2"></path></svg></span>
+              <div class="d-row-body"><small>Лицензионный ключ</small><b class="mono" id="rowKey">—</b></div>
+              <button class="d-btn-soft" id="copyKey" type="button">Скопировать</button>
+            </div>
+            <div class="d-cols">
+              <div class="d-col"><span class="d-col-top">Статус</span><b id="rowStatus">—</b></div>
+              <div class="d-col"><span class="d-col-top"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 7.5V12l3 2"></path></svg>Истекает</span><b id="rowExpires">—</b></div>
+              <div class="d-col"><span class="d-col-top"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="11.5" rx="2"></rect><path d="M9 20h6m-3-4v4"></path></svg>Привязано ПК</span><b><span id="machines">0</span> из <span id="maxMachines">1</span></b></div>
+            </div>
+            <p class="d-hint">Сброс HWID делает продавец. Напиши ему ключ, если сменил ПК.</p>
+          </div>
 
-      <div class="panel" id="tab-account">
-        <h2>Данные ключа</h2>
-        <div class="rows">
-          <div><span>Статус</span><b id="rowStatus">—</b></div>
-          <div><span>Истекает</span><b id="rowExpires">—</b></div>
-          <div><span>Осталось</span><b id="rowDays">—</b></div>
-          <div><span>Ключ</span><b class="mono" id="rowKey">—</b></div>
-          <div><span>HWID</span><b>Скрыт</b></div>
-        </div>
-        <p class="note">Сброс HWID делает продавец. Напиши ему ключ, если сменил ПК.</p>
-      </div>
+          <div class="d-two">
+            <div class="d-card" id="panel-sub">
+              <div class="d-card-head">
+                <span class="d-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2.5"></rect><path d="M3 10.5h18M7 15h4"></path></svg></span>
+                <div><h2>Подписка</h2><p>Статус подписки и срок действия</p></div>
+              </div>
+              <div class="sub-big">
+                <div><b id="daysLeft">—</b><small class="sub-until"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 7.5V12l3 2"></path></svg>До <span id="expiresAt">—</span></small></div>
+                <span class="badge" id="subBadge">—</span>
+              </div>
+              <p class="d-note">Продление и сброс привязки делает продавец — напиши ему свой ключ.</p>
+            </div>
 
-      <div class="panel" id="tab-updates" hidden>
-        <h2>Обновления</h2>
-        <div class="update-box">
-          <div class="update-icon">↓</div>
-          <div>
-            <h3 id="updateTitle">Новая версия пока не загружена</h3>
-            <p id="updateText">Когда выйдет обновление, здесь появится кнопка скачивания.</p>
+            <div class="d-card" id="panel-dl">
+              <div class="d-card-head">
+                <span class="d-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-4.5-4.5L12 15l4.5-4.5M5 19.5h14"></path></svg></span>
+                <div><h2 id="updateTitle">Загрузки</h2><p id="updateText">Скачай актуальную версию Specter</p></div>
+              </div>
+              <div class="d-cols">
+                <div class="d-col"><span class="d-col-top">Версия</span><b id="upVersion">—</b></div>
+                <div class="d-col"><span class="d-col-top">Размер</span><b id="upSize">—</b></div>
+                <div class="d-col"><span class="d-col-top">SHA-256</span><b class="mono" id="upSha">—</b></div>
+              </div>
+              <button class="d-download" id="downloadButton" type="button" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-4.5-4.5L12 15l4.5-4.5M5 19.5h14"></path></svg><span class="label">Скачать обновление</span></button>
+              <p class="d-note center" id="updateNote">Проверка обновлений доступна после входа.</p>
+              <p class="d-note center">Возникли проблемы? <a href="https://funpay.com/users/7776085/" target="_blank" rel="noopener">Написать продавцу</a></p>
+            </div>
           </div>
         </div>
-        <button class="btn btn-primary" id="downloadButton" type="button" disabled>Скачать новую версию</button>
-        <p class="update-note" id="updateNote">Проверка обновлений доступна после входа.</p>
       </div>
     </section>
   </div>
@@ -259,12 +381,16 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);background:v
   const API_BASES = resolveApiBases(window.location.hostname);
   let activeApi = API_BASES[0];
   const SESSION_STORAGE_KEY = 'specter_portal_session';
-  const SESSION_TTL_MS = 15 * 60 * 1000;
+  const SESSION_TTL_MS = 12 * 60 * 60 * 1000;
   const loginCard = document.getElementById('loginCard');
   const dashboard = document.getElementById('dashboard');
   const loginForm = document.getElementById('loginForm');
   const keyInput = document.getElementById('keyInput');
+  const keyField = document.getElementById('keyField');
+  const keyPaste = document.getElementById('keyPaste');
+  const keyClear = document.getElementById('keyClear');
   const loginButton = document.getElementById('loginButton');
+  const loginLabel = loginButton.querySelector('.label');
   const loginError = document.getElementById('loginError');
   let portalToken = '';
   let lastUpdateMeta = null;
@@ -305,6 +431,16 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);background:v
   function setError(message) {
     loginError.textContent = message || '';
     loginError.hidden = !message;
+    if (message) {
+      keyField.classList.remove('invalid');
+      void keyField.offsetWidth;
+      keyField.classList.add('invalid');
+    } else {
+      keyField.classList.remove('invalid');
+    }
+  }
+  function syncKeyUi() {
+    keyClear.hidden = keyInput.value.length === 0;
   }
 
   async function fetchWithTimeout(url, options, timeoutMs) {
@@ -357,26 +493,39 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);background:v
     return Number.isNaN(date.getTime()) ? value : date.toLocaleDateString('ru-RU');
   }
 
+  function plural(n, one, few, many) {
+    const m10 = n % 10, m100 = n % 100;
+    if (m10 === 1 && m100 !== 11) return one;
+    if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return few;
+    return many;
+  }
+
   function render(license) {
     loginCard.hidden = true;
+    document.body.classList.add('in-dashboard');
     dashboard.hidden = false;
     setError('');
     const fullKey = license.key || license.keyHint || '—';
+    const blocks = String(fullKey).split('-').filter(Boolean);
+    const shortId = (blocks.length ? blocks[blocks.length - 1] : String(fullKey)).replace(/[^A-Za-z0-9]/g, '').slice(-6) || 'SPECTER';
     const days = license.daysLeft;
-    const daysText = days === null ? 'Бессрочно' : (days === 0 ? 'Истекла' : days + ' дней');
+    const daysText = days === null || days === undefined ? 'Бессрочно' : (days <= 0 ? '0 дней' : days + ' ' + plural(days, 'день', 'дня', 'дней'));
     const statusText = license.status === 'active' ? 'Активен' : license.status === 'suspended' ? 'Приостановлен' : license.status === 'banned' ? 'Забанен' : license.status;
-    document.getElementById('keyHint').textContent = fullKey;
+    const expiresText = formatDate(license.expiresAt);
+    document.getElementById('greetName').textContent = shortId;
+    document.getElementById('sideId').textContent = shortId;
+    document.getElementById('rowKey').textContent = fullKey;
     document.getElementById('daysLeft').textContent = daysText;
-    document.getElementById('expiresAt').textContent = formatDate(license.expiresAt);
+    document.getElementById('expiresAt').textContent = expiresText;
+    document.getElementById('rowExpires').textContent = expiresText;
     document.getElementById('machines').textContent = license.machines ?? 0;
     document.getElementById('maxMachines').textContent = license.maxMachines ?? 1;
-    const badge = document.getElementById('statusBadge');
-    badge.textContent = statusText;
-    badge.className = 'badge ' + (license.status || '');
+    ['statusBadge', 'subBadge'].forEach(function (id) {
+      const badge = document.getElementById(id);
+      badge.textContent = statusText;
+      badge.className = 'badge ' + (license.status || '');
+    });
     document.getElementById('rowStatus').textContent = statusText;
-    document.getElementById('rowExpires').textContent = formatDate(license.expiresAt);
-    document.getElementById('rowDays').textContent = daysText;
-    document.getElementById('rowKey').textContent = fullKey;
   }
 
   async function sha256Hex(buffer) {
@@ -386,9 +535,10 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);background:v
   }
 
   async function downloadUpdate(button) {
-    const label = button.textContent;
+    const labelEl = button.querySelector('.label');
+    const label = labelEl ? labelEl.textContent : button.textContent;
     button.disabled = true;
-    button.textContent = 'Скачивание...';
+    if (labelEl) labelEl.textContent = 'Скачивание...'; else button.textContent = 'Скачивание...';
     try {
       const response = await fetchWithTimeout(activeApi + '/v1/portal/download', {
         headers: { Authorization: 'Bearer ' + token(), Accept: 'application/zip' },
@@ -422,22 +572,29 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);background:v
       document.getElementById('updateNote').textContent = error.message;
     } finally {
       button.disabled = false;
-      button.textContent = label;
+      if (labelEl) labelEl.textContent = label; else button.textContent = label;
     }
+  }
+
+  function fillUpdateFields(data) {
+    document.getElementById('updateTitle').textContent = data.version ? ('Версия ' + data.version) : 'Загрузки';
+    document.getElementById('updateText').textContent = data.notes || 'Скачай актуальную версию Specter';
+    document.getElementById('upVersion').textContent = data.version || '—';
+    document.getElementById('upSize').textContent = data.size ? (data.size / 1048576).toFixed(1).replace('.', ',') + ' МБ' : '—';
+    document.getElementById('upSha').textContent = data.sha256 ? data.sha256.slice(0, 12) + '…' : '—';
   }
 
   async function loadUpdateInfo() {
     try {
       const data = await request('/v1/portal/update-info');
+      if (token()) return;
       lastUpdateMeta = data;
-      document.getElementById('updateTitle').textContent = data.version ? ('Версия ' + data.version) : 'Новая версия пока не загружена';
-      document.getElementById('updateText').textContent = data.notes || 'Когда выйдет обновление, здесь появится кнопка скачивания.';
+      fillUpdateFields(data);
       const button = document.getElementById('downloadButton');
       button.disabled = true;
       button.onclick = null;
-      const size = data.size ? ' · ' + (data.size / 1048576).toFixed(1) + ' МБ' : '';
       document.getElementById('updateNote').textContent = data.available
-        ? 'Доступна версия ' + (data.version || '') + size + '. Войди по ключу, чтобы скачать.'
+        ? 'Войди по ключу, чтобы скачать обновление.'
         : 'Обновлений пока нет.';
     } catch (error) {
       /* keep the static pre-login state */
@@ -448,16 +605,13 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);background:v
     try {
       const data = await request('/v1/portal/update');
       lastUpdateMeta = data;
-      document.getElementById('updateTitle').textContent = data.version ? ('Версия ' + data.version) : 'Новая версия пока не загружена';
-      document.getElementById('updateText').textContent = data.notes || 'Когда выйдет обновление, здесь появится кнопка скачивания.';
+      fillUpdateFields(data);
       const button = document.getElementById('downloadButton');
-      const size = data.size ? ' · ' + (data.size / 1048576).toFixed(1) + ' МБ' : '';
-      const shaHint = data.sha256 ? ' · SHA-256: ' + data.sha256.slice(0, 12) + '…' : '';
       button.disabled = !data.available;
       button.onclick = data.available ? function () { downloadUpdate(button); } : null;
       document.getElementById('updateNote').textContent = data.available
-        ? 'Доступна версия ' + (data.version || '') + size + shaHint + '. Файл доступен только после входа по ключу.'
-        : 'Пока обновлений нет.';
+        ? 'Файл проверяется по SHA-256 при скачивании.'
+        : 'Обновлений пока нет.';
     } catch (error) {
       document.getElementById('updateNote').textContent = error.message;
     }
@@ -481,7 +635,8 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);background:v
     if (!key) { setError('Введи ключ.'); return; }
     setError('');
     loginButton.disabled = true;
-    loginButton.textContent = 'Проверка...';
+    loginButton.classList.add('busy');
+    loginLabel.textContent = 'Проверка...';
     try {
       const data = await request('/v1/portal/login', {
         method: 'POST',
@@ -489,31 +644,66 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);background:v
       });
       setToken(data.token);
       keyInput.value = '';
+      syncKeyUi();
       render(data.license);
       await loadUpdate();
     } catch (error) {
       setError(error.message);
+      if (document.activeElement !== keyInput) keyInput.focus();
     } finally {
       loginButton.disabled = false;
-      loginButton.textContent = 'Войти';
+      loginButton.classList.remove('busy');
+      loginLabel.textContent = 'Войти';
     }
   });
 
+  function cleanKey(value) {
+    return String(value || '').trim().toUpperCase().replace(/[^A-Z0-9-]/g, '');
+  }
+
   keyInput.addEventListener('input', function () {
-    const clean = keyInput.value.toUpperCase().replace(/[^A-Z0-9-]/g, '');
+    const clean = cleanKey(keyInput.value);
     if (clean !== keyInput.value) keyInput.value = clean;
+    syncKeyUi();
+    if (!loginError.hidden) setError('');
+  });
+
+  keyPaste.addEventListener('click', async function () {
+    try {
+      const text = await navigator.clipboard.readText();
+      if (!text || !text.trim()) {
+        setError('В буфере пусто — скопируй ключ ещё раз.');
+        keyInput.focus();
+        return;
+      }
+      keyInput.value = cleanKey(text);
+      setError('');
+      syncKeyUi();
+      keyInput.focus();
+    } catch (error) {
+      keyInput.focus();
+      setError('Браузер не дал доступ к буферу. Вставь ключ вручную (Ctrl+V).');
+    }
+  });
+
+  keyClear.addEventListener('click', function () {
+    keyInput.value = '';
+    setError('');
+    syncKeyUi();
+    keyInput.focus();
   });
 
   document.getElementById('logoutButton').addEventListener('click', function () {
     clearToken();
     dashboard.hidden = true;
+    document.body.classList.remove('in-dashboard');
     loginCard.hidden = false;
     setError('');
   });
 
   const copyButton = document.getElementById('copyKey');
   copyButton.addEventListener('click', async function () {
-    const value = document.getElementById('keyHint').textContent.trim();
+    const value = document.getElementById('rowKey').textContent.trim();
     if (!value || value === '—') return;
     try {
       await navigator.clipboard.writeText(value);
@@ -527,11 +717,11 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);background:v
     }
   });
 
-  document.querySelectorAll('.tab').forEach(function (tab) {
-    tab.addEventListener('click', function () {
-      document.querySelectorAll('.tab').forEach(function (item) { item.classList.toggle('active', item === tab); });
-      document.getElementById('tab-account').hidden = tab.dataset.tab !== 'account';
-      document.getElementById('tab-updates').hidden = tab.dataset.tab !== 'updates';
+  document.querySelectorAll('.side-item[data-scroll]').forEach(function (item) {
+    item.addEventListener('click', function () {
+      const target = document.getElementById(item.dataset.scroll);
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      document.querySelectorAll('.side-item').forEach(function (other) { other.classList.toggle('is-active', other === item); });
     });
   });
 
