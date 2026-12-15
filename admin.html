@@ -215,7 +215,7 @@ footer{border-top:1px solid var(--line);padding:20px 0 30px;color:var(--dim);fon
         <div class="cards visit-cards">
           <div class="card"><div class="label">Всего посещений</div><div class="value" id="visitTotal">0</div><div class="sub" id="visitTotalSub">за всё время</div></div>
           <div class="card"><div class="label">Уникальных</div><div class="value" id="visitUnique">0</div><div class="sub" id="visitUniqueSub">по visitor id</div></div>
-          <div class="card"><div class="label">Заходят 2+ раза</div><div class="value" id="visitRepeat">0</div><div class="sub" id="visitRepeatRate">—</div></div>
+          <div class="card"><div class="label">Заходят 2+ дня</div><div class="value" id="visitRepeat">0</div><div class="sub" id="visitRepeatRate">—</div></div>
           <div class="card"><div class="label">Онлайн сейчас</div><div class="value" id="visitOnline">0</div><div class="sub">за 5 минут</div></div>
         </div>
 
@@ -571,7 +571,7 @@ footer{border-top:1px solid var(--line);padding:20px 0 30px;color:var(--dim);fon
     document.getElementById('visitTotal').textContent = formatInt(totals.visits);
     document.getElementById('visitTotalSub').textContent = formatInt(totals.pageviews) + ' просмотров';
     document.getElementById('visitUnique').textContent = formatInt(totals.visitors);
-    document.getElementById('visitUniqueSub').textContent = 'по visitor id';
+    document.getElementById('visitUniqueSub').textContent = 'по visitor id и IP';
     document.getElementById('visitRepeat').textContent = formatInt(totals.repeatVisitors);
     document.getElementById('visitOnline').textContent = formatInt(totals.online);
     const rate = totals.visitors ? Math.round(totals.repeatVisitors / totals.visitors * 100) : 0;
@@ -628,7 +628,7 @@ footer{border-top:1px solid var(--line);padding:20px 0 30px;color:var(--dim);fon
     ], data.pages, 'Пока нет данных');
 
     renderTable(document.getElementById('visitRepeatDist'), [
-      { label: 'Заходов', key: 'bucket' },
+      { label: 'Дней с заходом', key: 'bucket' },
       { label: 'Людей', key: 'visitors', num: true, format: formatInt },
       { label: 'Посещений', key: 'visits', num: true, format: formatInt },
       { label: 'Просмотров', key: 'pageviews', num: true, format: formatInt },
