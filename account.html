@@ -350,7 +350,7 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);background:v
               <div><h2>Игры</h2><p>Выбери, какие продукты включить в лицензию</p></div>
             </div>
             <div class="d-products">
-              <label class="d-product"><span class="d-product-info"><b>Specter External Roblox</b><small>базовый продукт — всегда включён</small></span><span class="d-product-switch"><input type="checkbox" checked disabled><i></i></span></label>
+              <label class="d-product"><span class="d-product-info"><b>Specter External Roblox</b><small>чит для Roblox</small></span><span class="d-product-switch"><input type="checkbox" id="productSpecter"><i></i></span></label>
               <label class="d-product"><span class="d-product-info"><b>SCP:SL Spoofer</b><small>спуфер + ESP для SCP: Secret Laboratory</small></span><span class="d-product-switch"><input type="checkbox" id="productScpsl"><i></i></span></label>
             </div>
             <p class="d-note center" id="productsNote">Сохраняется автоматически. В лоадере продукт появится после повторного входа.</p>
@@ -526,30 +526,33 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);background:v
     return many;
   }
 
+  const productSpecter = document.getElementById('productSpecter');
   const productScpsl = document.getElementById('productScpsl');
   const productsNote = document.getElementById('productsNote');
   function renderProducts(products) {
-    if (!productScpsl) return;
-    productScpsl.checked = Boolean(products && products.scpsl);
+    if (productSpecter) productSpecter.checked = !products || products.specter !== false;
+    if (productScpsl) productScpsl.checked = Boolean(products && products.scpsl);
   }
-  async function saveProducts(enabled) {
-    if (!productScpsl) return;
-    productScpsl.disabled = true;
+  async function saveProducts(payload, toggled) {
+    if (toggled) toggled.disabled = true;
     if (productsNote) productsNote.textContent = 'Сохраняю...';
     try {
-      const data = await request('/v1/portal/products', { method: 'POST', body: JSON.stringify({ scpsl: enabled }) });
+      const data = await request('/v1/portal/products', { method: 'POST', body: JSON.stringify(payload) });
       renderProducts(data.products);
-      if (productsNote) productsNote.textContent = enabled
-        ? 'SCP:SL Spoofer включён — перезайди в лоадер.'
-        : 'SCP:SL Spoofer выключен.';
+      if (productsNote) productsNote.textContent = 'Сохранено. Перезайди в лоадер, чтобы применить.';
     } catch (error) {
-      productScpsl.checked = !enabled;
+      if (toggled) toggled.checked = !toggled.checked;
       if (productsNote) productsNote.textContent = error.message || 'Не удалось сохранить.';
     } finally {
-      productScpsl.disabled = false;
+      if (toggled) toggled.disabled = false;
     }
   }
-  if (productScpsl) productScpsl.addEventListener('change', function () { saveProducts(productScpsl.checked); });
+  if (productSpecter) productSpecter.addEventListener('change', function () {
+    saveProducts({ specter: productSpecter.checked }, productSpecter);
+  });
+  if (productScpsl) productScpsl.addEventListener('change', function () {
+    saveProducts({ scpsl: productScpsl.checked }, productScpsl);
+  });
 
   function render(license) {
     loginCard.hidden = true;
