@@ -285,6 +285,11 @@ body.login-light:not(.in-dashboard) .login-bg .spark:nth-of-type(3n+1){backgroun
 .login-card>.note,#key-note{color:#7c8492}
 .error{background:#1d0e12;border-color:#4a1d25;color:#f4a6ae}
 .error:before{background:#e05565}
+
+/* Keep the login heading inside the dark card at every viewport */
+#login-title{font-size:clamp(23px,6.2vw,40px);line-height:1.1;letter-spacing:-.04em;white-space:nowrap;max-width:100%;text-align:center;overflow-wrap:normal}
+.login-card{padding:30px clamp(20px,5.4vw,30px) 26px}
+.signin-eyebrow{margin-bottom:10px}
 </style>
 </head>
 <body class="login-light">
