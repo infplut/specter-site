@@ -290,62 +290,6 @@ body.login-light:not(.in-dashboard) .login-bg .spark:nth-of-type(3n+1){backgroun
 #login-title{font-size:clamp(23px,6.2vw,40px);line-height:1.1;letter-spacing:-.04em;white-space:nowrap;max-width:100%;text-align:center;overflow-wrap:normal}
 .login-card{padding:30px clamp(20px,5.4vw,30px) 26px}
 .signin-eyebrow{margin-bottom:10px}
-
-/* Simple dark cabinet */
-body.login-light.in-dashboard{background:#050608;color:#eef1f5}
-body.login-light.in-dashboard::before{display:none}
-body.login-light.in-dashboard .login-bg{display:none}
-body.login-light.in-dashboard header{background:rgba(7,8,11,.88);border-bottom-color:rgba(255,255,255,.07)}
-body.login-light.in-dashboard .brand{color:#f5f6f8}
-body.login-light.in-dashboard .nav-links{color:#8e95a3}
-body.login-light.in-dashboard .nav-links a:hover{color:#fff}
-body.login-light.in-dashboard .nav-links [aria-current="page"]{color:#fff;border-color:rgba(255,255,255,.12);background:rgba(255,255,255,.06)}
-body.login-light.in-dashboard .btn-ghost{background:#0f1116;border-color:rgba(255,255,255,.1);color:#e8eaee}
-body.login-light.in-dashboard .btn-ghost:hover{border-color:#c46a7e;background:#14161c}
-body.login-light.in-dashboard footer{background:#07080b;border-top-color:rgba(255,255,255,.07);color:#7f8795}
-body.login-light.in-dashboard .footer-row a:hover{color:#fff}
-body.login-light.in-dashboard main{padding:clamp(24px,4vw,48px) 0;align-items:start}
-body.login-light.in-dashboard .dashboard{display:flex;flex-direction:column;gap:14px;max-width:720px;margin:0 auto}
-body.login-light.in-dashboard .dash-head{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
-body.login-light.in-dashboard .dash-head .eyebrow{color:#d7909e;margin-bottom:6px}
-body.login-light.in-dashboard .dash-head h1{margin:0;color:#f7f8fa;font:700 clamp(22px,3vw,30px)/1.15 Montserrat,system-ui,sans-serif;letter-spacing:-.035em}
-body.login-light.in-dashboard .dash-head h1 span{color:#d7909e}
-body.login-light.in-dashboard .d-card{padding:16px 18px;border:1px solid rgba(255,255,255,.08);border-radius:16px;background:#0d0f14;box-shadow:0 18px 50px rgba(0,0,0,.35)}
-body.login-light.in-dashboard .d-card-head{padding-bottom:11px;border-bottom-color:rgba(255,255,255,.07)}
-body.login-light.in-dashboard .d-card-head h2{margin:0;color:#f2f4f7;font-size:15px}
-body.login-light.in-dashboard .d-card-head p{margin:3px 0 0;color:#8b93a1;font-size:12px}
-body.login-light.in-dashboard .key-row{padding:0 0 14px}
-body.login-light.in-dashboard .download-row{padding:12px 0 0;gap:14px}
-body.login-light.in-dashboard .d-row-body small{color:#8b93a1;font-size:11.5px}
-body.login-light.in-dashboard .d-row-body small b{display:inline;color:#f2f4f7;font-size:12.5px;font-weight:650}
-body.login-light.in-dashboard .d-row-body b{color:#f2f4f7;font-size:14px}
-body.login-light.in-dashboard .d-row-body b.mono{color:#d5dbe6;font-size:12px;word-break:break-all}
-body.login-light.in-dashboard .d-btn-soft{padding:8px 12px;border:1px solid rgba(255,255,255,.1);border-radius:10px;background:#151821;color:#dfe4ec;font-size:12px}
-body.login-light.in-dashboard .d-btn-soft:hover{background:#1d212b;border-color:#c46a7e;color:#fff}
-body.login-light.in-dashboard .d-cols{gap:10px;padding-top:14px;border-top-color:rgba(255,255,255,.07)}
-body.login-light.in-dashboard .d-col{padding:0 4px}
-body.login-light.in-dashboard .d-col + .d-col{padding-left:14px;border-left-color:rgba(255,255,255,.07)}
-body.login-light.in-dashboard .d-col-top{color:#7f8795;font-size:11px;margin-bottom:3px}
-body.login-light.in-dashboard .d-col b{color:#f2f4f7;font-size:14px}
-body.login-light.in-dashboard .d-col small{display:block;margin-top:2px;color:#8b93a1;font-size:11.5px}
-body.login-light.in-dashboard .d-products{gap:8px;margin-top:10px}
-body.login-light.in-dashboard .d-product{padding:11px 13px;border:1px solid rgba(255,255,255,.08);border-radius:12px;background:#11141a}
-body.login-light.in-dashboard .d-product-info b{color:#eef1f5;font-size:13.5px}
-body.login-light.in-dashboard .d-product-info small{color:#8b93a1}
-body.login-light.in-dashboard .d-product-status{padding:4px 9px;font-size:11px}
-body.login-light.in-dashboard .d-product-status.on{background:rgba(74,222,128,.12);border-color:rgba(74,222,128,.3);color:#7dd6a4}
-body.login-light.in-dashboard .d-product-status.off{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.08);color:#6f7888}
-body.login-light.in-dashboard .d-download{flex:none;width:auto;min-height:40px;margin:0;padding:0 18px;border:1px solid #c46a7e;border-radius:10px;background:#c46a7e;color:#fff;font:650 13px/1 system-ui,sans-serif;cursor:pointer}
-body.login-light.in-dashboard .d-download:hover:not(:disabled){background:#d07b8d;border-color:#d07b8d}
-body.login-light.in-dashboard .d-download:disabled{opacity:.45;cursor:not-allowed}
-body.login-light.in-dashboard .d-download .label{display:inline}
-body.login-light.in-dashboard .d-note{margin-top:10px;color:#7f8795;font-size:11.5px}
-@media(max-width:560px){
-  body.login-light.in-dashboard .d-cols{grid-template-columns:1fr 1fr}
-  body.login-light.in-dashboard .d-col + .d-col{padding-left:0;border-left:0}
-  body.login-light.in-dashboard .d-col{padding:6px 0}
-  body.login-light.in-dashboard .download-row{flex-wrap:wrap}
-}
 </style>
 </head>
 <body class="login-light">
@@ -406,40 +350,95 @@ body.login-light.in-dashboard .d-note{margin-top:10px;color:#7f8795;font-size:11
 
     <section class="dashboard" id="dashboard" hidden>
       <div class="dash-head">
-        <div>
-          <div class="eyebrow">Личный кабинет</div>
-          <h1>Specter <span>#<span id="greetName">Specter</span></span></h1>
-        </div>
-        <button class="d-btn-soft" id="logoutButton" type="button">Выйти</button>
+        <h1>С возвращением, <span id="greetName">Specter</span></h1>
+        <p>Управляй ключом и обновлениями в одном месте.</p>
       </div>
 
-      <div class="d-card">
-        <div class="d-row key-row">
-          <div class="d-row-body"><small>Лицензионный ключ</small><b class="mono" id="rowKey">—</b></div>
-          <button class="d-btn-soft" id="copyKey" type="button">Скопировать</button>
-        </div>
-        <div class="d-cols">
-          <div class="d-col"><span class="d-col-top">Статус</span><b id="rowStatus">—</b></div>
-          <div class="d-col"><span class="d-col-top">Подписка</span><b id="daysLeft">—</b><small>до <span id="expiresAt">—</span></small></div>
-          <div class="d-col"><span class="d-col-top">ПК</span><b><span id="machines">0</span> / <span id="maxMachines">1</span></b></div>
-        </div>
-      </div>
+      <div class="dash-grid">
+        <aside class="side">
+          <div class="side-card">
+            <div class="side-profile">
+              <span class="side-avatar" aria-hidden="true"><svg viewBox="0 0 64 64"><path fill="currentColor" d="M42 3 11 37h16.5L20 61l33-37H36.5L42 3z"/></svg></span>
+              <div class="side-who">
+                <b>Specter</b>
+                <span>ID: <b id="sideId">—</b></span>
+              </div>
+              <span class="badge" id="statusBadge">—</span>
+            </div>
+            <nav class="side-nav" aria-label="Разделы кабинета">
+              <button type="button" class="side-item is-active" data-scroll="panel-key"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4"></circle><path d="m11 12 9-9m-3 3 3 3m-6 0 2 2"></path></svg>Ключ</button>
+            </nav>
+          </div>
+          <div class="side-card side-help">
+            <b>Нужна помощь?</b>
+            <p>Сброс HWID, продление и вопросы по ключу — напиши продавцу.</p>
+            <div class="side-help-btns">
+              <a class="side-btn" href="https://funpay.com/users/7776085/" target="_blank" rel="noopener">FunPay</a>
+              <button class="side-btn" id="logoutButton" type="button">Выйти</button>
+            </div>
+          </div>
+        </aside>
 
-      <div class="d-card">
-        <div class="d-card-head"><div><h2>Продукты</h2><p>Что доступно по этому ключу</p></div></div>
-        <div class="d-products">
-          <div class="d-product"><span class="d-product-info"><b>Specter External Roblox</b><small>чит для Roblox</small></span><span class="d-product-status" id="productSpecterState">-</span></div>
-          <div class="d-product"><span class="d-product-info"><b>SCP:SL Spoofer</b><small>спуфер для SCP: Secret Laboratory</small></span><span class="d-product-status" id="productScpslState">-</span></div>
-        </div>
-      </div>
+        <div class="dash-main">
+          <div class="d-card" id="panel-key">
+            <div class="d-card-head">
+              <span class="d-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.6"></circle><path d="M4.5 20c.8-3.6 3.8-5.5 7.5-5.5s6.7 1.9 7.5 5.5"></path></svg></span>
+              <div><h2>Данные ключа</h2><p>Информация о лицензии и привязке к ПК</p></div>
+            </div>
+            <div class="d-row">
+              <span class="d-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4"></circle><path d="m11 12 9-9m-3 3 3 3m-6 0 2 2"></path></svg></span>
+              <div class="d-row-body"><small>Лицензионный ключ</small><b class="mono" id="rowKey">—</b></div>
+              <button class="d-btn-soft" id="copyKey" type="button">Скопировать</button>
+            </div>
+            <div class="d-cols">
+              <div class="d-col"><span class="d-col-top">Статус</span><b id="rowStatus">—</b></div>
+              <div class="d-col"><span class="d-col-top"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 7.5V12l3 2"></path></svg>Истекает</span><b id="rowExpires">—</b></div>
+              <div class="d-col"><span class="d-col-top"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="11.5" rx="2"></rect><path d="M9 20h6m-3-4v4"></path></svg>Привязано ПК</span><b><span id="machines">0</span> из <span id="maxMachines">1</span></b></div>
+            </div>
+            <p class="d-hint">Сброс HWID делает продавец. Напиши ему ключ, если сменил ПК.</p>
+          </div>
 
-      <div class="d-card" id="panel-dl">
-        <div class="d-card-head"><div><h2 id="updateTitle">Загрузки</h2><p id="updateText">Скачай актуальную версию Specter</p></div></div>
-        <div class="d-row download-row">
-          <div class="d-row-body"><small>Версия <b id="upVersion">—</b> · <span id="upSize">—</span></small><b class="mono" id="upSha">—</b></div>
-          <button class="d-download" id="downloadButton" type="button" disabled><span class="label">Скачать</span></button>
+          <div class="d-card" id="panel-products">
+            <div class="d-card-head">
+              <span class="d-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"></rect><path d="M8 12h8M12 8v8"></path></svg></span>
+              <div><h2>Игры</h2><p>Выбери, какие продукты включить в лицензию</p></div>
+            </div>
+            <div class="d-products">
+              <label class="d-product"><span class="d-product-info"><b>Specter External Roblox</b><small>чит для Roblox</small></span><span class="d-product-status" id="productSpecterState">-</span></label>
+              <label class="d-product"><span class="d-product-info"><b>SCP:SL Spoofer</b><small>спуфер для SCP: Secret Laboratory</small></span><span class="d-product-status" id="productScpslState">-</span></label>
+            </div>
+            <p class="d-note center" id="productsNote">Доступ к продуктам выдаёт администратор.</p>
+          </div>
+
+          <div class="d-two">
+            <div class="d-card" id="panel-sub">
+              <div class="d-card-head">
+                <span class="d-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2.5"></rect><path d="M3 10.5h18M7 15h4"></path></svg></span>
+                <div><h2>Подписка</h2><p>Статус подписки и срок действия</p></div>
+              </div>
+              <div class="sub-big">
+                <div><b id="daysLeft">—</b><small class="sub-until"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 7.5V12l3 2"></path></svg>До <span id="expiresAt">—</span></small></div>
+                <span class="badge" id="subBadge">—</span>
+              </div>
+              <p class="d-note">Продление и сброс привязки делает продавец — напиши ему свой ключ.</p>
+            </div>
+
+            <div class="d-card" id="panel-dl">
+              <div class="d-card-head">
+                <span class="d-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-4.5-4.5L12 15l4.5-4.5M5 19.5h14"></path></svg></span>
+                <div><h2 id="updateTitle">Загрузки</h2><p id="updateText">Скачай актуальную версию Specter</p></div>
+              </div>
+              <div class="d-cols">
+                <div class="d-col"><span class="d-col-top">Версия</span><b id="upVersion">—</b></div>
+                <div class="d-col"><span class="d-col-top">Размер</span><b id="upSize">—</b></div>
+                <div class="d-col"><span class="d-col-top">SHA-256</span><b class="mono" id="upSha">—</b></div>
+              </div>
+              <button class="d-download" id="downloadButton" type="button" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-4.5-4.5L12 15l4.5-4.5M5 19.5h14"></path></svg><span class="label">Скачать обновление</span></button>
+              <p class="d-note center" id="updateNote">Проверка обновлений доступна после входа.</p>
+              <p class="d-note center">Возникли проблемы? <a href="https://funpay.com/users/7776085/" target="_blank" rel="noopener">Написать продавцу</a></p>
+            </div>
+          </div>
         </div>
-        <p class="d-note" id="updateNote">Проверка обновлений доступна после входа.</p>
       </div>
     </section>
   </div>
@@ -606,11 +605,18 @@ body.login-light.in-dashboard .d-note{margin-top:10px;color:#7f8795;font-size:11
     const statusText = license.status === 'active' ? 'Активен' : license.status === 'suspended' ? 'Приостановлен' : license.status === 'banned' ? 'Забанен' : license.status;
     const expiresText = formatDate(license.expiresAt);
     document.getElementById('greetName').textContent = shortId;
+    document.getElementById('sideId').textContent = shortId;
     document.getElementById('rowKey').textContent = fullKey;
     document.getElementById('daysLeft').textContent = daysText;
     document.getElementById('expiresAt').textContent = expiresText;
+    document.getElementById('rowExpires').textContent = expiresText;
     document.getElementById('machines').textContent = license.machines ?? 0;
     document.getElementById('maxMachines').textContent = license.maxMachines ?? 1;
+    ['statusBadge', 'subBadge'].forEach(function (id) {
+      const badge = document.getElementById(id);
+      badge.textContent = statusText;
+      badge.className = 'badge ' + (license.status || '');
+    });
     document.getElementById('rowStatus').textContent = statusText;
     renderProducts(license.products);
   }
