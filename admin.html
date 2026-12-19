@@ -396,7 +396,7 @@ footer{border-top:1px solid var(--line);padding:20px 0 30px;color:var(--dim);fon
       const flagsBox = document.createElement('div');
       flagsBox.className = 'flags';
       const currentFlags = key.flags && typeof key.flags === 'object' ? key.flags : {};
-      ['test_protection', 'strict_integrity', 'require_loader_token', 'remote_content_only'].forEach(function (flagName) {
+      ['test_protection', 'strict_integrity', 'require_loader_token', 'remote_content_only', 'product_scpsl'].forEach(function (flagName) {
         const label = document.createElement('label');
         label.className = 'flag-toggle mono';
         const input = document.createElement('input');
