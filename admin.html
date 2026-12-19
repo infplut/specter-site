@@ -132,6 +132,30 @@ footer{border-top:1px solid var(--line);padding:20px 0 30px;color:var(--dim);fon
   .dash-head h1{font-size:26px}
   .visit-chart{height:140px}
 }
+
+/* Compact admin shell with tabs */
+.wrap{width:min(1180px,calc(100vw - 28px))}
+header .nav{height:56px}
+main{padding:22px 0 46px}
+h1{font-size:26px}
+.dash-head{margin-bottom:12px}
+.cards{gap:10px;margin-bottom:12px}
+.card{padding:12px 14px;border-radius:13px}
+.card .value{font-size:21px}
+.card .label{font-size:9.5px;margin-bottom:3px}
+.panel{padding:15px;border-radius:15px;margin-bottom:12px}
+h2{margin-bottom:10px;font-size:14px}
+table th,table td{padding:7px 7px;font-size:12px}
+.create input{font-size:12.5px;padding:8px 10px;min-height:34px}
+.create .btn{height:34px;min-height:34px;padding:7px 14px}
+.actions .btn{padding:4px 8px;font-size:10.5px;min-height:26px}
+.flag-toggle{font-size:10.5px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px;padding:5px;border:1px solid var(--line);border-radius:14px;background:var(--card);box-shadow:0 1px 2px #00000008}
+.tab-btn{appearance:none;border:1px solid transparent;background:transparent;color:#6f6569;font:650 12.5px/1.2 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;padding:9px 14px;border-radius:10px;cursor:pointer;transition:background .16s,color .16s,border-color .16s,box-shadow .16s}
+.tab-btn:hover{background:var(--accent-soft);color:var(--accent-strong)}
+.tab-btn.active{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 6px 16px #c46a7e2e}
+.tab-panel[hidden]{display:none!important}
+#dashboardError{margin:0 0 12px}
 </style>
 </head>
 <body>
@@ -162,17 +186,28 @@ footer{border-top:1px solid var(--line);padding:20px 0 30px;color:var(--dim);fon
     <section id="dashboard" hidden>
       <div class="dash-head">
         <div><div class="eyebrow">Specter admin</div><h1>Админ-панель</h1></div>
-        <a class="btn btn-ghost" href="#analyticsPanel" style="padding:8px 12px;font-size:12px">Аналитика посещений</a>
       </div>
 
-      <div class="cards">
+      <nav class="tabs" role="tablist" aria-label="Разделы админки">
+        <button class="tab-btn active" type="button" role="tab" data-tab="stats" aria-selected="true">Статистика</button>
+        <button class="tab-btn" type="button" role="tab" data-tab="create" aria-selected="false">Создание ключей</button>
+        <button class="tab-btn" type="button" role="tab" data-tab="keys" aria-selected="false">Ключи</button>
+        <button class="tab-btn" type="button" role="tab" data-tab="analytics" aria-selected="false">Аналитика</button>
+      </nav>
+
+      <div class="error" id="dashboardError" hidden></div>
+
+      <div class="tab-panel" data-panel="stats">
+        <div class="cards">
         <div class="card"><div class="label">Всего</div><div class="value" id="statTotal">0</div></div>
         <div class="card"><div class="label">Активных</div><div class="value" id="statActive">0</div></div>
         <div class="card"><div class="label">Бан / пауза</div><div class="value" id="statBlocked">0</div></div>
         <div class="card"><div class="label">Привязано ПК</div><div class="value" id="statMachines">0</div></div>
       </div>
+      </div>
 
-      <div class="panel">
+      <div class="tab-panel" data-panel="create" hidden>
+        <div class="panel">
         <h2>Создать ключи</h2>
         <form class="create" id="createForm">
           <label>Количество<input id="count" type="number" min="1" max="100" value="1"></label>
@@ -183,13 +218,14 @@ footer{border-top:1px solid var(--line);padding:20px 0 30px;color:var(--dim);fon
         </form>
         <div class="notice">Админка показывает полный ключ при создании. В списке остаётся только подсказка.</div>
       </div>
-
-      <div class="created" id="createdBox" hidden>
+        <div class="created" id="createdBox" hidden>
         <strong>Новые ключи — сохрани:</strong>
         <div id="createdList"></div>
       </div>
+      </div>
 
-      <div class="panel">
+      <div class="tab-panel" data-panel="keys" hidden>
+        <div class="panel">
         <h2 style="display:flex;justify-content:space-between;align-items:center">Список ключей <button class="btn btn-ghost" id="refresh" type="button" style="padding:6px 10px;font-size:11px">Обновить</button></h2>
         <div class="table-wrap">
           <table>
@@ -197,10 +233,11 @@ footer{border-top:1px solid var(--line);padding:20px 0 30px;color:var(--dim);fon
             <tbody id="keysBody"><tr><td colspan="7" class="notice">Загрузка...</td></tr></tbody>
           </table>
         </div>
-        <div class="error" id="dashboardError" hidden></div>
+        
+      </div>
       </div>
 
-      <div class="panel" id="analyticsPanel">
+      <div class="panel tab-panel" data-panel="analytics" hidden id="analyticsPanel">
         <div class="analytics-head">
           <div><div class="eyebrow">Site analytics</div><h2 style="margin:0">Посещения сайта</h2></div>
           <div class="range" id="visitRange">
@@ -724,6 +761,7 @@ footer{border-top:1px solid var(--line);padding:20px 0 30px;color:var(--dim);fon
       loginCard.hidden = true;
       dashboard.hidden = false;
       logoutButton.hidden = false;
+      switchTab('stats');
       await loadKeys();
       await loadVisits();
     } catch (error) {
@@ -739,6 +777,21 @@ footer{border-top:1px solid var(--line);padding:20px 0 30px;color:var(--dim);fon
     catch (error) {
       if (error.status !== 401) showError('dashboardError', 'Не удалось отозвать сессию: ' + error.message);
     } finally { logoutButton.disabled = false; }
+  });
+  const tabButtons = Array.from(document.querySelectorAll('.tab-btn'));
+  function switchTab(name) {
+    tabButtons.forEach(function (button) {
+      const active = button.getAttribute('data-tab') === name;
+      button.classList.toggle('active', active);
+      button.setAttribute('aria-selected', active ? 'true' : 'false');
+    });
+    document.querySelectorAll('.tab-panel').forEach(function (panel) {
+      panel.hidden = panel.getAttribute('data-panel') !== name;
+    });
+    if (name === 'analytics') loadVisits();
+  }
+  tabButtons.forEach(function (button) {
+    button.addEventListener('click', function () { switchTab(button.getAttribute('data-tab')); });
   });
   document.getElementById('refresh').addEventListener('click', loadKeys);
   document.getElementById('refreshVisits').addEventListener('click', loadVisits);

@@ -233,6 +233,10 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);background:v
   .d-product-switch input:checked + i{background:#c46a7e}
   .d-product-switch input:checked + i::after{transform:translateX(18px)}
   .d-product-switch input:disabled + i{opacity:.65;cursor:not-allowed}
+
+  .d-product-status{flex:0 0 auto;display:inline-flex;align-items:center;padding:5px 10px;border-radius:999px;font-size:11.5px;font-weight:650;border:1px solid transparent}
+  .d-product-status.on{background:#eef7f1;border-color:#c6e3d4;color:#246b4c}
+  .d-product-status.off{background:#f6f2f1;border-color:#ebe5e4;color:#9a9095}
 </style>
 </head>
 <body class="login-light">
@@ -350,10 +354,10 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);background:v
               <div><h2>Игры</h2><p>Выбери, какие продукты включить в лицензию</p></div>
             </div>
             <div class="d-products">
-              <label class="d-product"><span class="d-product-info"><b>Specter External Roblox</b><small>чит для Roblox</small></span><span class="d-product-switch"><input type="checkbox" id="productSpecter"><i></i></span></label>
-              <label class="d-product"><span class="d-product-info"><b>SCP:SL Spoofer</b><small>спуфер + ESP для SCP: Secret Laboratory</small></span><span class="d-product-switch"><input type="checkbox" id="productScpsl"><i></i></span></label>
+              <label class="d-product"><span class="d-product-info"><b>Specter External Roblox</b><small>чит для Roblox</small></span><span class="d-product-status" id="productSpecterState">-</span></label>
+              <label class="d-product"><span class="d-product-info"><b>SCP:SL Spoofer</b><small>спуфер + ESP для SCP: Secret Laboratory</small></span><span class="d-product-status" id="productScpslState">-</span></label>
             </div>
-            <p class="d-note center" id="productsNote">Сохраняется автоматически. В лоадере продукт появится после повторного входа.</p>
+            <p class="d-note center" id="productsNote">Доступ к продуктам выдаёт администратор.</p>
           </div>
 
           <div class="d-two">
@@ -526,33 +530,17 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);background:v
     return many;
   }
 
-  const productSpecter = document.getElementById('productSpecter');
-  const productScpsl = document.getElementById('productScpsl');
-  const productsNote = document.getElementById('productsNote');
+  const productSpecterState = document.getElementById('productSpecterState');
+  const productScpslState = document.getElementById('productScpslState');
+  function renderProductStatus(element, enabled) {
+    if (!element) return;
+    element.textContent = enabled ? 'Включён' : 'Недоступен';
+    element.className = 'd-product-status ' + (enabled ? 'on' : 'off');
+  }
   function renderProducts(products) {
-    if (productSpecter) productSpecter.checked = !products || products.specter !== false;
-    if (productScpsl) productScpsl.checked = Boolean(products && products.scpsl);
+    renderProductStatus(productSpecterState, !products || products.specter !== false);
+    renderProductStatus(productScpslState, Boolean(products && products.scpsl));
   }
-  async function saveProducts(payload, toggled) {
-    if (toggled) toggled.disabled = true;
-    if (productsNote) productsNote.textContent = 'Сохраняю...';
-    try {
-      const data = await request('/v1/portal/products', { method: 'POST', body: JSON.stringify(payload) });
-      renderProducts(data.products);
-      if (productsNote) productsNote.textContent = 'Сохранено. Перезайди в лоадер, чтобы применить.';
-    } catch (error) {
-      if (toggled) toggled.checked = !toggled.checked;
-      if (productsNote) productsNote.textContent = error.message || 'Не удалось сохранить.';
-    } finally {
-      if (toggled) toggled.disabled = false;
-    }
-  }
-  if (productSpecter) productSpecter.addEventListener('change', function () {
-    saveProducts({ specter: productSpecter.checked }, productSpecter);
-  });
-  if (productScpsl) productScpsl.addEventListener('change', function () {
-    saveProducts({ scpsl: productScpsl.checked }, productScpsl);
-  });
 
   function render(license) {
     loginCard.hidden = true;
