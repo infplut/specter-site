@@ -157,6 +157,68 @@ table th,table td{padding:7px 7px;font-size:12px}
 .tab-btn.active{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 6px 16px #c46a7e2e}
 .tab-panel[hidden]{display:none!important}
 #dashboardError{margin:0 0 12px}
+
+/* Black admin theme (login + panel) */
+:root{
+  color-scheme:dark;
+  --bg:#050608;--card:#0f1116;--card-2:#14161c;--line:rgba(255,255,255,.09);--line-soft:rgba(255,255,255,.06);
+  --text:#eef1f5;--muted:#9aa3b2;--dim:#6f7888;
+  --accent:#c46a7e;--accent-strong:#e08f9f;--accent-soft:rgba(196,106,126,.14);--accent-line:rgba(196,106,126,.36);
+  --green:#7dd6a4;--green-soft:rgba(74,222,128,.1);--green-line:rgba(74,222,128,.28);
+  --red:#ff8f9b;--red-soft:rgba(224,85,101,.12);--red-line:rgba(224,85,101,.36);
+  --yellow:#e5bf7a;--yellow-soft:rgba(229,191,122,.12);
+}
+body{background:radial-gradient(900px 520px at 88% -6%,rgba(196,106,126,.12) 0,transparent 62%),radial-gradient(720px 480px at 4% 320px,rgba(91,58,73,.16) 0,transparent 65%),var(--bg);color:var(--text)}
+header{background:rgba(7,8,11,.88);border-bottom-color:var(--line)}
+.brand{color:#f5f6f8}
+.brand-bolt{color:#f5f6f8}
+.brand em{color:var(--accent-strong);border-color:var(--accent-line);background:var(--accent-soft)}
+h1,h2{color:#f5f7fa}
+.eyebrow{color:var(--accent-strong)}
+p{color:var(--muted)}
+.login-card{background:linear-gradient(180deg,rgba(15,17,22,.96),rgba(9,10,13,.97));border-color:rgba(255,255,255,.09);box-shadow:0 28px 80px rgba(0,0,0,.55),inset 0 1px rgba(255,255,255,.05);backdrop-filter:blur(14px);border-radius:22px}
+.login-card p{color:var(--muted)}
+label,.create label{color:#98a0ae}
+input,.create input{background:#0c0e13;border-color:rgba(255,255,255,.1);color:#f2f4f7}
+input::placeholder,.create input::placeholder{color:#5c6472}
+input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(196,106,126,.22)}
+.btn-primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn-primary:not(:disabled):hover{background:#d07b8d;border-color:#d07b8d;box-shadow:0 8px 22px rgba(196,106,126,.35)}
+.btn-ghost{background:#101218;border-color:rgba(255,255,255,.1);color:#d8dce4}
+.btn-ghost:hover{border-color:var(--accent);background:#181b22;color:#fff}
+.btn-danger{background:var(--red-soft);border-color:var(--red-line);color:var(--red)}
+.btn-danger:hover{background:rgba(224,85,101,.2)}
+.error{background:var(--red-soft);border-color:var(--red-line);color:#ffb3bb}
+.cards{background:transparent}
+.card,.panel{background:var(--card);border-color:var(--line);box-shadow:0 1px 2px rgba(0,0,0,.35)}
+.card .value{color:#fff}
+.card .label{color:var(--dim)}
+tr:hover td{background:rgba(255,255,255,.035)}
+th,td{border-bottom-color:var(--line-soft)}
+th{color:var(--dim);border-bottom-color:var(--line)}
+.key-text{color:var(--green)}
+.flag-toggle{color:#aab2c0}
+.flags{color:var(--muted)}
+.created{background:var(--green-soft);border-color:var(--green-line)}
+.created strong{color:var(--green)}
+.created code{background:#0c0e13;border-color:var(--green-line);color:#c7e8d7}
+.range button{background:#101218;border-color:rgba(255,255,255,.1);color:#c3cad6}
+.range button:hover{border-color:var(--accent);color:#fff}
+.range button.active{background:var(--accent-soft);border-color:var(--accent-line);color:#f3c1cb}
+.visit-chart{border-bottom-color:var(--line)}
+.visit-chart .bar{background:linear-gradient(180deg,#c46a7e,#8b5cf6);opacity:.95}
+.visit-path{color:var(--green)}
+.visit-muted,.visit-empty,.notice{color:var(--dim)}
+.badge{background:var(--accent-soft);color:var(--accent-strong)}
+.badge.suspended{background:var(--yellow-soft);color:var(--yellow)}
+.badge.banned{background:var(--red-soft);color:var(--red)}
+.mini-table th,.mini-table td{border-bottom-color:var(--line-soft)}
+footer{border-top-color:var(--line);color:var(--dim)}
+.tab-btn{color:#aab2c0}
+.tab-btn:hover{background:var(--accent-soft);color:var(--accent-strong)}
+.tab-btn.active{background:var(--accent);border-color:var(--accent);color:#fff}
+.tabs{background:var(--card);border-color:var(--line)}
+#dashboardError{margin-bottom:12px}
 </style>
 </head>
 <body>
