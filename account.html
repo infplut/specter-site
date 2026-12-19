@@ -238,6 +238,53 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);background:v
   .d-product-status{flex:0 0 auto;display:inline-flex;align-items:center;padding:5px 10px;border-radius:999px;font-size:11.5px;font-weight:650;border:1px solid transparent}
   .d-product-status.on{background:#eef7f1;border-color:#c6e3d4;color:#246b4c}
   .d-product-status.off{background:#f6f2f1;border-color:#ebe5e4;color:#9a9095}
+
+/* Black login view (dashboard keeps its light-rose theme) */
+body.login-light:not(.in-dashboard){background:#050608;color:#eef1f5}
+body.login-light:not(.in-dashboard)::before{display:none}
+body.login-light:not(.in-dashboard) header{background:rgba(7,8,11,.88);border-bottom-color:rgba(255,255,255,.07)}
+body.login-light:not(.in-dashboard) .brand{color:#f5f6f8}
+body.login-light:not(.in-dashboard) .nav-links{color:#8e95a3}
+body.login-light:not(.in-dashboard) .nav-links a:hover{color:#fff}
+body.login-light:not(.in-dashboard) .nav-links [aria-current="page"]{color:#fff;border-color:rgba(255,255,255,.12);background:rgba(255,255,255,.06)}
+body.login-light:not(.in-dashboard) .btn-ghost{background:#0f1116;border-color:rgba(255,255,255,.1);color:#e8eaee}
+body.login-light:not(.in-dashboard) .btn-ghost:hover{border-color:#c46a7e;background:#14161c}
+body.login-light:not(.in-dashboard) footer{background:#07080b;border-top-color:rgba(255,255,255,.07);color:#7f8795}
+body.login-light:not(.in-dashboard) .footer-row a:hover{color:#fff}
+body.login-light:not(.in-dashboard) .login-bg .grid{background-image:radial-gradient(rgba(255,255,255,.07) 1.1px,transparent 1.3px);-webkit-mask-image:radial-gradient(ellipse 70% 62% at 50% 44%,#000 0,transparent 78%);mask-image:radial-gradient(ellipse 70% 62% at 50% 44%,#000 0,transparent 78%)}
+body.login-light:not(.in-dashboard) .login-bg .orb{filter:blur(100px);opacity:.22}
+body.login-light:not(.in-dashboard) .login-bg .orb-a{background:radial-gradient(circle,#c46a7e,transparent 70%)}
+body.login-light:not(.in-dashboard) .login-bg .orb-b{background:radial-gradient(circle,#5b3a49,transparent 70%)}
+body.login-light:not(.in-dashboard) .login-bg .orb-c{background:radial-gradient(circle,#2a2d36,transparent 70%)}
+body.login-light:not(.in-dashboard) .login-bg .emblem{opacity:.05;filter:grayscale(1) invert(1) blur(1px)}
+body.login-light:not(.in-dashboard) .login-bg .spark,
+body.login-light:not(.in-dashboard) .login-bg .spark:nth-of-type(3n),
+body.login-light:not(.in-dashboard) .login-bg .spark:nth-of-type(3n+1){background:#c46a7e;box-shadow:0 0 10px #c46a7e;opacity:.42}
+.login-card{position:relative;padding:32px 30px 28px;border:1px solid rgba(255,255,255,.08);border-radius:22px;background:linear-gradient(180deg,rgba(15,17,22,.94),rgba(9,10,13,.96));box-shadow:0 28px 80px rgba(0,0,0,.55),inset 0 1px rgba(255,255,255,.05);backdrop-filter:blur(14px)}
+.signin-eyebrow{color:#c9ced8}
+.signin-eyebrow svg{color:#c46a7e}
+#login-title{color:#f7f8fa}
+.login-card label{color:#c9ced8}
+.login-card label svg{color:#c46a7e}
+.key-field{background:#0c0e13;border-color:rgba(255,255,255,.1);box-shadow:inset 0 1px rgba(255,255,255,.03)}
+.key-field:focus-within{border-color:#c46a7e;box-shadow:0 0 0 3px rgba(196,106,126,.2)}
+.key-field input{color:#f2f4f7}
+.key-field input::placeholder{color:#5c6472}
+.key-paste{background:#191c24;color:#c9ced8}
+.key-paste:hover{background:#232732;color:#fff}
+.key-clear{color:#7c8492}
+.key-clear:hover{color:#fff;background:#1c2028}
+.key-field.invalid{border-color:#e05565;box-shadow:0 0 0 3px rgba(224,85,101,.25)}
+.note-buy{color:#d7909e}
+.note-buy:hover{color:#f0b1bc}
+.continue-divider{color:#7c8492}
+.continue-divider:before,.continue-divider:after{border-top-color:rgba(255,255,255,.12)}
+.login-submit{background:#c46a7e;border-color:#c46a7e;color:#fff;box-shadow:0 10px 26px rgba(196,106,126,.28)}
+.login-submit:not(:disabled):hover{background:#d07b8d;border-color:#d07b8d;box-shadow:0 12px 30px rgba(196,106,126,.38)}
+.login-submit .spinner{border-color:rgba(255,255,255,.35);border-top-color:#fff}
+.login-card>.note,#key-note{color:#7c8492}
+.error{background:#1d0e12;border-color:#4a1d25;color:#f4a6ae}
+.error:before{background:#e05565}
 </style>
 </head>
 <body class="login-light">
