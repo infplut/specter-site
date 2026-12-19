@@ -370,8 +370,6 @@ body.login-light:not(.in-dashboard) .login-bg .spark:nth-of-type(3n+1){backgroun
             </nav>
           </div>
           <div class="side-card side-help">
-            <b>Нужна помощь?</b>
-            <p>Сброс HWID, продление и вопросы по ключу — напиши продавцу.</p>
             <div class="side-help-btns">
               <a class="side-btn" href="https://funpay.com/users/7776085/" target="_blank" rel="noopener">FunPay</a>
               <button class="side-btn" id="logoutButton" type="button">Выйти</button>
@@ -395,7 +393,6 @@ body.login-light:not(.in-dashboard) .login-bg .spark:nth-of-type(3n+1){backgroun
               <div class="d-col"><span class="d-col-top"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 7.5V12l3 2"></path></svg>Истекает</span><b id="rowExpires">—</b></div>
               <div class="d-col"><span class="d-col-top"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="11.5" rx="2"></rect><path d="M9 20h6m-3-4v4"></path></svg>Привязано ПК</span><b><span id="machines">0</span> из <span id="maxMachines">1</span></b></div>
             </div>
-            <p class="d-hint">Сброс HWID делает продавец. Напиши ему ключ, если сменил ПК.</p>
           </div>
 
           <div class="d-card" id="panel-products">
@@ -407,7 +404,6 @@ body.login-light:not(.in-dashboard) .login-bg .spark:nth-of-type(3n+1){backgroun
               <label class="d-product"><span class="d-product-info"><b>Specter External Roblox</b><small>чит для Roblox</small></span><span class="d-product-status" id="productSpecterState">-</span></label>
               <label class="d-product"><span class="d-product-info"><b>SCP:SL Spoofer</b><small>спуфер для SCP: Secret Laboratory</small></span><span class="d-product-status" id="productScpslState">-</span></label>
             </div>
-            <p class="d-note center" id="productsNote">Доступ к продуктам выдаёт администратор.</p>
           </div>
 
           <div class="d-two">
@@ -420,7 +416,6 @@ body.login-light:not(.in-dashboard) .login-bg .spark:nth-of-type(3n+1){backgroun
                 <div><b id="daysLeft">—</b><small class="sub-until"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 7.5V12l3 2"></path></svg>До <span id="expiresAt">—</span></small></div>
                 <span class="badge" id="subBadge">—</span>
               </div>
-              <p class="d-note">Продление и сброс привязки делает продавец — напиши ему свой ключ.</p>
             </div>
 
             <div class="d-card" id="panel-dl">
@@ -435,7 +430,6 @@ body.login-light:not(.in-dashboard) .login-bg .spark:nth-of-type(3n+1){backgroun
               </div>
               <button class="d-download" id="downloadButton" type="button" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-4.5-4.5L12 15l4.5-4.5M5 19.5h14"></path></svg><span class="label">Скачать обновление</span></button>
               <p class="d-note center" id="updateNote">Проверка обновлений доступна после входа.</p>
-              <p class="d-note center">Возникли проблемы? <a href="https://funpay.com/users/7776085/" target="_blank" rel="noopener">Написать продавцу</a></p>
             </div>
           </div>
         </div>
@@ -703,7 +697,7 @@ body.login-light:not(.in-dashboard) .login-bg .spark:nth-of-type(3n+1){backgroun
       button.disabled = !data.available;
       button.onclick = data.available ? function () { downloadUpdate(button); } : null;
       document.getElementById('updateNote').textContent = data.available
-        ? 'Файл проверяется по SHA-256 при скачивании.'
+        ? ''
         : 'Обновлений пока нет.';
     } catch (error) {
       document.getElementById('updateNote').textContent = error.message;
