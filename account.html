@@ -717,7 +717,7 @@ body.login-light.in-dashboard .d-download:not(:disabled):hover{background:#d07b8
       const nameMatch = /filename="?([^";]+)"?/i.exec(disposition);
       const fallbackName = productId === 'scpsl'
         ? 'SCPSL-1.0.0.zip'
-        : ((lastUpdateMeta && lastUpdateMeta.file) ? lastUpdateMeta.file : 'Specter-1.6.5.zip');
+        : ((lastUpdateMeta && lastUpdateMeta.file) ? lastUpdateMeta.file : 'Specter-1.6.6.zip');
       const link = document.createElement('a');
       link.href = url;
       link.download = (nameMatch && nameMatch[1]) ? nameMatch[1] : fallbackName;
