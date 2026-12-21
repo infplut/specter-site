@@ -353,6 +353,11 @@ body.login-light.in-dashboard .sub-big b{color:#f2f4f7}
 body.login-light.in-dashboard .sub-until{color:#8b93a1}
 body.login-light.in-dashboard .d-download{background:#c46a7e;border-color:#c46a7e;color:#fff}
 body.login-light.in-dashboard .d-download:not(:disabled):hover{background:#d07b8d;border-color:#d07b8d;box-shadow:0 8px 20px rgba(196,106,126,.3)}
+.d-product-dl{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;padding-top:14px;border-top:1px solid rgba(255,255,255,.07)}
+.d-product-dl-info{min-width:0}
+.d-product-dl-info b{display:block;color:#f2f4f7;font-size:13.5px}
+.d-product-dl-info small{display:block;margin-top:2px;color:#8b93a1;font-size:11.5px}
+.d-download.d-download-sm{width:auto;min-height:36px;margin-top:0;padding:0 14px;flex:none;border-radius:10px;font-size:12.5px}
 @media(max-width:760px){
   body.login-light.in-dashboard .d-col+.d-col{padding-left:4px;border-left:0;border-top:1px solid rgba(255,255,255,.07)}
   body.login-light.in-dashboard .side-nav{grid-template-columns:1fr}
@@ -497,6 +502,13 @@ body.login-light.in-dashboard .d-download:not(:disabled):hover{background:#d07b8
               </div>
               <button class="d-download" id="downloadButton" type="button" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-4.5-4.5L12 15l4.5-4.5M5 19.5h14"></path></svg><span class="label">Скачать обновление</span></button>
               <p class="d-note center" id="updateNote">Проверка обновлений доступна после входа.</p>
+              <div class="d-product-dl" id="scpslDownloadRow" hidden>
+                <div class="d-product-dl-info">
+                  <b>SCP:SL Spoofer</b>
+                  <small>Версия <span id="scpslVersion">—</span> · <span id="scpslSize">—</span></small>
+                </div>
+                <button class="d-download d-download-sm" id="scpslDownloadButton" type="button" disabled><span class="label">Скачать</span></button>
+              </div>
             </div>
           </div>
         </div>
@@ -649,8 +661,15 @@ body.login-light.in-dashboard .d-download:not(:disabled):hover{background:#d07b8
     element.className = 'd-product-status ' + (enabled ? 'on' : 'off');
   }
   function renderProducts(products) {
+    const hasScpsl = Boolean(products && products.scpsl);
     renderProductStatus(productSpecterState, !products || products.specter !== false);
-    renderProductStatus(productScpslState, Boolean(products && products.scpsl));
+    renderProductStatus(productScpslState, hasScpsl);
+    const row = document.getElementById('scpslDownloadRow');
+    if (row) row.hidden = !hasScpsl;
+    if (!hasScpsl) {
+      const btn = document.getElementById('scpslDownloadButton');
+      if (btn) { btn.disabled = true; btn.onclick = null; }
+    }
   }
 
   function render(license) {
@@ -688,13 +707,14 @@ body.login-light.in-dashboard .d-download:not(:disabled):hover{background:#d07b8
     return Array.from(new Uint8Array(digest)).map(function (b) { return b.toString(16).padStart(2, '0'); }).join('');
   }
 
-  async function downloadUpdate(button) {
+  async function downloadUpdate(button, productId) {
     const labelEl = button.querySelector('.label');
     const label = labelEl ? labelEl.textContent : button.textContent;
     button.disabled = true;
     if (labelEl) labelEl.textContent = 'Скачивание...'; else button.textContent = 'Скачивание...';
     try {
-      const response = await fetchWithTimeout(activeApi + '/v1/portal/download', {
+      const downloadUrl = activeApi + '/v1/portal/download' + (productId ? '?product=' + encodeURIComponent(productId) : '');
+      const response = await fetchWithTimeout(downloadUrl, {
         headers: { Authorization: 'Bearer ' + token(), Accept: 'application/zip' },
       }, 60000);
       if (!response.ok) {
@@ -712,9 +732,14 @@ body.login-light.in-dashboard .d-download:not(:disabled):hover{background:#d07b8
       }
       const blob = new Blob([buffer], { type: 'application/zip' });
       const url = URL.createObjectURL(blob);
+      const disposition = response.headers.get('content-disposition') || '';
+      const nameMatch = /filename="?([^";]+)"?/i.exec(disposition);
+      const fallbackName = productId === 'scpsl'
+        ? 'SCPSL-1.0.0.zip'
+        : ((lastUpdateMeta && lastUpdateMeta.file) ? lastUpdateMeta.file : 'Specter-1.6.5.zip');
       const link = document.createElement('a');
       link.href = url;
-      link.download = (lastUpdateMeta && lastUpdateMeta.file) ? lastUpdateMeta.file : 'Specter-1.6.4.zip';
+      link.download = (nameMatch && nameMatch[1]) ? nameMatch[1] : fallbackName;
       document.body.appendChild(link);
       link.click();
       link.remove();
@@ -730,11 +755,15 @@ body.login-light.in-dashboard .d-download:not(:disabled):hover{background:#d07b8
     }
   }
 
+  function formatSize(bytes) {
+    return bytes ? (bytes / 1048576).toFixed(1).replace('.', ',') + ' МБ' : '—';
+  }
+
   function fillUpdateFields(data) {
     document.getElementById('updateTitle').textContent = data.version ? ('Версия ' + data.version) : 'Загрузки';
     document.getElementById('updateText').textContent = data.notes || 'Скачай актуальную версию Specter';
     document.getElementById('upVersion').textContent = data.version || '—';
-    document.getElementById('upSize').textContent = data.size ? (data.size / 1048576).toFixed(1).replace('.', ',') + ' МБ' : '—';
+    document.getElementById('upSize').textContent = formatSize(data.size);
     document.getElementById('upSha').textContent = data.sha256 ? data.sha256.slice(0, 12) + '…' : '—';
   }
 
@@ -763,6 +792,19 @@ body.login-light.in-dashboard .d-download:not(:disabled):hover{background:#d07b8
       const button = document.getElementById('downloadButton');
       button.disabled = !data.available;
       button.onclick = data.available ? function () { downloadUpdate(button); } : null;
+      const scpsl = data.products && data.products.scpsl;
+      const scpslButton = document.getElementById('scpslDownloadButton');
+      if (scpsl && scpsl.available) {
+        document.getElementById('scpslVersion').textContent = scpsl.version || '1.0.0';
+        document.getElementById('scpslSize').textContent = formatSize(scpsl.size);
+        if (scpslButton) {
+          scpslButton.disabled = false;
+          scpslButton.onclick = function () { downloadUpdate(scpslButton, 'scpsl'); };
+        }
+      } else if (scpslButton) {
+        scpslButton.disabled = true;
+        scpslButton.onclick = null;
+      }
       document.getElementById('updateNote').textContent = data.available
         ? ''
         : 'Обновлений пока нет.';
