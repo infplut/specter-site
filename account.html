@@ -1,888 +1,152 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Вход — Specter</title>
-<meta name="description" content="Вход по ключу Specter: статус подписки, срок действия и обновления.">
-<meta name="theme-color" content="#070708">
-<link rel="icon" type="image/svg+xml" href="favicon.svg?v=2">
-<link rel="icon" href="favicon.ico?v=13">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=13">
-<script src="visit.js?v=2" defer></script>
-<style>
-@font-face{
-  font-family:Montserrat;src:url('assets/montserrat-bold.woff2') format('woff2');
-  font-weight:700;font-style:normal;font-display:swap;
-}
-:root{
-  color-scheme:dark;
-  --bg:#080612;--panel:#131024;--panel-inset:#0e0b1c;--line:#2c264a;--line-soft:#201b38;--line-accent:#7c3aed;
-  --text:#f8f7ff;--muted:#bbb6d6;--dim:#9e98bd;
-  --accent:#ff2e88;--accent-light:#ff85c0;--accent-soft:#ff2e882b;--accent-glow:#ff2e884d;
-  --primary-fill:linear-gradient(135deg,#ff2e88 0%,#ff6b2c 52%,#8b5cf6 100%);--primary-text:#ffffff;
-  --mono:'Cascadia Mono',ui-monospace,Consolas,monospace;
-}
-*,*::before,*::after{box-sizing:border-box}
-body{
-  margin:0;min-height:100vh;
-  display:flex;flex-direction:column;
-  background:
-    radial-gradient(ellipse 980px 600px at 84% -2%,#ff2e8836,transparent 66%),
-    radial-gradient(ellipse 820px 560px at 8% 300px,#8b5cf62e,transparent 68%),
-    linear-gradient(180deg,#0b0818,var(--bg) 55%,#06040e);
-  color:var(--text);font:15px/1.6 system-ui,-apple-system,'Segoe UI',sans-serif;
-}
-body:before{
-  content:"";position:absolute;inset:0 0 auto;height:min(700px,100vh);pointer-events:none;z-index:0;
-  background-image:linear-gradient(#ffffff07 1px,transparent 1px),
-    linear-gradient(90deg,#ffffff07 1px,transparent 1px);
-  background-size:52px 52px;
-  mask-image:radial-gradient(ellipse at 67% 38%,#000 0,transparent 72%);
-}
-a{color:inherit;text-decoration:none}
-[hidden]{display:none!important}
-:focus-visible{outline:2px solid var(--accent-light);outline-offset:4px}
-.wrap{width:min(1016px,calc(100% - 48px));margin:0 auto;position:relative;z-index:1}
-header{position:sticky;top:0;z-index:30;background:#0d0d10ed;backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
-.nav{min-height:72px;display:flex;align-items:center;justify-content:space-between;gap:16px}
-.brand{display:flex;align-items:center;gap:10px;flex:none;font:700 18px/1 Montserrat,system-ui,sans-serif}
-.brand-bolt{width:26px;height:26px;flex:none;transform:rotate(-8deg);transition:transform .25s ease}
-.brand:hover .brand-bolt{transform:rotate(-2deg) scale(1.08)}
-.nav-links{display:flex;align-items:center;gap:clamp(8px,1.7vw,24px);color:var(--muted);font-size:13.5px}
-.nav-links a{padding:9px 10px;border:1px solid transparent;border-radius:10px}
-.nav-links a:hover{color:#fff}
-.nav-links [aria-current="page"]{color:var(--accent-light);border-color:var(--line-accent);background:var(--accent-soft);font-weight:700}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:12px 20px;border-radius:11px;border:1px solid transparent;font:650 14px/1.4 system-ui,sans-serif;cursor:pointer;white-space:nowrap;transition:transform .2s ease,box-shadow .2s ease,background .2s ease,border-color .2s ease}
-.btn:hover{transform:translateY(-1px)}
-.btn-primary{background:var(--primary-fill);border-color:#ffb37e70;color:var(--primary-text);box-shadow:0 5px 21px var(--accent-glow)}
-.btn-primary:not(:disabled):hover{box-shadow:0 7px 26px #ff2e8877}
-.btn-ghost{background:#0d0d10;border-color:var(--line);color:#d8d8de}
-.btn-ghost:hover{border-color:var(--line-accent);background:#141416}
-.btn-small{padding:9px 15px;font-size:13px}
-.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
-main{flex:1;display:grid;align-items:center;padding:clamp(30px,6vw,80px) 0;position:relative;z-index:1}
-.eyebrow{display:inline-flex;align-items:center;gap:9px;margin-bottom:12px;color:var(--accent-light);font:600 .72rem/1.4 var(--mono);letter-spacing:.13em;text-transform:uppercase}
-.eyebrow:before{content:"";width:18px;height:1px;background:linear-gradient(90deg,var(--accent-glow),var(--accent-light))}
-h1{margin:0;font:700 clamp(30px,4.4vw,50px)/1.12 Montserrat,system-ui,sans-serif;letter-spacing:-.04em}
-h2{margin:0 0 14px;font-size:18px}
-p{margin:0;color:var(--muted)}
-/* login view: light minimal (dark dashboard below is untouched) */
-body.login-light{background:#f4f4f1;color:#111114}
-body.login-light:before{display:none}
-body.login-light header{background:#f4f4f1e6;border-bottom-color:#e4e4e0}
-body.login-light .brand{color:#111114}
-body.login-light .nav-links{color:#5d5d63}
-body.login-light .nav-links a:hover{color:#111114}
-body.login-light .nav-links [aria-current="page"]{color:#111114;border-color:#d8d8d4;background:#e9e9e5}
-body.login-light .btn-ghost{background:#fff;border-color:#dcdcd8;color:#17171a}
-body.login-light .btn-ghost:hover{border-color:#b5b5b0;background:#fff}
-body.login-light footer{background:#efefeb;border-top-color:#e4e4e0;color:#7c7c82}
-body.login-light .footer-row a:hover{color:#111114}
-body.login-light main{padding:clamp(30px,5vw,64px) 0;align-items:start}
-.login-layout{display:block}
-.login-card{width:min(440px,100%);margin:0 auto}
-.signin-eyebrow{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 0 12px;color:#17171b;font:600 14px/1.4 system-ui,sans-serif}
-.signin-eyebrow svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-#login-title{margin:0 0 clamp(26px,5vw,38px);color:#0c0c0f;font:700 clamp(32px,8vw,48px)/1.06 Montserrat,system-ui,sans-serif;letter-spacing:-.045em;text-align:center;white-space:nowrap}
-.login-card label{display:flex;align-items:center;gap:8px;margin:0 0 8px;color:#15151a;font-size:14px;font-weight:600}
-.login-card label svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.key-field{display:flex;align-items:center;gap:6px;padding:0 8px 0 16px;border:1px solid #d8d8d4;border-radius:13px;background:#fff;box-shadow:0 1px 2px #0000000a;transition:border-color .2s ease,box-shadow .2s ease}
-.key-field:focus-within{border-color:#111114;box-shadow:0 0 0 3px #11111414}
-.key-field input{flex:1;min-width:0;min-height:50px;padding:0;border:0;border-radius:0;background:transparent;color:#101013;font:500 15px/1.4 var(--mono);letter-spacing:.03em;outline:none;box-shadow:none!important}
-.key-field input::placeholder{color:#9c9ca2;opacity:1;letter-spacing:.02em}
-.key-paste{flex:none;height:32px;padding:0 12px;border:0;border-radius:9px;background:#f0f0ed;color:#3c3c42;font:600 12px/1 system-ui,sans-serif;cursor:pointer;transition:background .2s,color .2s}
-.key-paste:hover{background:#e4e4e0;color:#111114}
-.key-clear{flex:none;display:grid;place-items:center;width:30px;height:30px;padding:0;border:0;border-radius:8px;background:transparent;color:#8b8b91;cursor:pointer;transition:color .2s,background .2s}
-.key-clear:hover{color:#111114;background:#f0f0ed}
-.key-clear svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
-.key-field.invalid{border-color:#d8424f;box-shadow:0 0 0 3px #d8424f26;animation:shake .38s ease}
-@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}
-.field-foot{display:flex;justify-content:flex-end;margin:10px 2px 0}
-.note-buy{color:#2e2e33;font-size:13px;font-weight:600;white-space:nowrap}
-.note-buy:hover{color:#000;text-decoration:underline}
-.continue-divider{display:flex;align-items:center;gap:12px;margin:24px 0 14px;color:#55555b;font:500 13px/1 system-ui,sans-serif}
-.continue-divider:before,.continue-divider:after{content:"";flex:1;border-top:1px dashed #b9b9b4}
-.login-card .btn{width:100%;min-height:50px;margin-top:0}
-.login-submit{border-radius:13px;background:#101013;border:1px solid #101013;color:#fff;box-shadow:0 8px 22px #0000001f;font:650 15px/1.4 system-ui,sans-serif}
-.login-submit:not(:disabled):hover{background:#1d1d21;box-shadow:0 10px 26px #0000002b}
-.login-submit .spinner{display:none;width:16px;height:16px;border-radius:50%;border:2px solid #ffffff59;border-top-color:#fff;animation:spin .7s linear infinite}
-.login-submit.busy .spinner{display:inline-block}
-@keyframes spin{to{transform:rotate(360deg)}}
-.error{position:relative;padding:11px 13px 11px 38px;border-radius:12px;background:#fdeeee;border:1px solid #f0c3c6;color:#a0232d;font-size:13px;margin-top:14px}
-.error:before{content:"!";position:absolute;left:12px;top:50%;transform:translateY(-50%);width:17px;height:17px;border-radius:50%;background:#d8424f;color:#fff;font:800 12px/17px system-ui,sans-serif;text-align:center}
-.note{margin-top:16px;color:var(--dim);font-size:12px;line-height:1.5}
-.login-card>.note{margin-top:18px;text-align:center;color:#86868c}
-/* decorative background for the login view */
-.login-bg{display:none}
-body.login-light .login-bg{display:block;position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
-.login-bg .grid{position:absolute;inset:0;background-image:radial-gradient(#16162a16 1.1px,transparent 1.3px);background-size:26px 26px;-webkit-mask-image:radial-gradient(ellipse 70% 62% at 50% 44%,#000 0,transparent 78%);mask-image:radial-gradient(ellipse 70% 62% at 50% 44%,#000 0,transparent 78%)}
-.login-bg .orb{position:absolute;border-radius:50%;filter:blur(72px);will-change:transform}
-.login-bg .orb-a{width:48vw;height:48vw;min-width:340px;min-height:340px;left:-12vw;top:-16vw;background:radial-gradient(circle,#ffb1d3,#ffe0cc 58%,transparent 74%);opacity:.6;animation:bgFloatA 19s ease-in-out infinite alternate}
-.login-bg .orb-b{width:40vw;height:40vw;min-width:300px;min-height:300px;right:-10vw;top:18vh;background:radial-gradient(circle,#d3c4ff,#ece2ff 58%,transparent 74%);opacity:.55;animation:bgFloatB 23s ease-in-out infinite alternate}
-.login-bg .orb-c{width:32vw;height:32vw;min-width:260px;min-height:260px;left:26vw;bottom:-14vh;background:radial-gradient(circle,#ffd6a6,#fff1de 58%,transparent 74%);opacity:.5;animation:bgFloatC 27s ease-in-out infinite alternate}
-.login-bg .emblem{position:absolute;left:50%;top:50%;width:min(62vmin,560px);height:auto;transform:translate(-50%,-50%) rotate(-10deg);opacity:.1;filter:grayscale(1) blur(1px) contrast(1.25);mix-blend-mode:multiply;-webkit-mask-image:radial-gradient(circle at 50% 50%,#000 42%,transparent 70%);mask-image:radial-gradient(circle at 50% 50%,#000 42%,transparent 70%);animation:bgEmblem 32s ease-in-out infinite alternate}
-.login-bg .spark{position:absolute;width:6px;height:6px;border-radius:50%;background:#ff6aa9;box-shadow:0 0 12px #ff6aa9;opacity:.55;animation:bgTwinkle 4.2s ease-in-out var(--t,0s) infinite}
-.login-bg .spark:nth-of-type(3n){background:#8b5cf6;box-shadow:0 0 12px #8b5cf6}
-.login-bg .spark:nth-of-type(3n+1){background:#ff8a3c;box-shadow:0 0 12px #ff8a3c}
-@keyframes bgFloatA{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(5vw,4vh,0) scale(1.08)}}
-@keyframes bgFloatB{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(-5vw,-3vh,0) scale(1.1)}}
-@keyframes bgFloatC{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(4vw,-5vh,0) scale(1.07)}}
-@keyframes bgEmblem{from{transform:translate(-50%,-50%) rotate(-10deg) scale(1)}to{transform:translate(-50%,-52%) rotate(-4deg) scale(1.04)}}
-@keyframes bgTwinkle{0%,100%{opacity:0;transform:translateY(0) scale(.6)}50%{opacity:.65;transform:translateY(-14px) scale(1)}}
-/* dashboard (after login): light rose layout */
-body.login-light.in-dashboard .login-bg{display:none}
-body.login-light.in-dashboard{background:#f6f3f2}
-.dashboard{display:grid;gap:22px}
-.dash-head h1{margin:0 0 4px;color:#17141a;font:700 clamp(24px,3.4vw,34px)/1.15 Montserrat,system-ui,sans-serif;letter-spacing:-.035em}
-.dash-head h1 span{color:#c56f83}
-.dash-head p{color:#8b8086;font-size:14px}
-.dash-grid{display:grid;grid-template-columns:270px minmax(0,1fr);gap:18px;align-items:start}
-.side{display:grid;gap:14px}
-.side-card{padding:16px;border:1px solid #ebe5e4;border-radius:18px;background:#fbfaf9;box-shadow:0 1px 2px #00000008}
-.side-profile{display:flex;align-items:center;gap:12px;padding-bottom:14px;margin-bottom:12px;border-bottom:1px solid #f0eaea}
-.side-avatar{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#ff2e88,#ff7a3c 55%,#8b5cf6);color:#fff;box-shadow:0 6px 16px #ff2e8833}
-.side-avatar svg{width:22px;height:22px}
-.side-who{min-width:0;flex:1}
-.side-who b{display:block;color:#1c181d;font-size:14.5px;line-height:1.25}
-.side-who span{display:block;margin-top:2px;color:#9a9095;font-size:12px}
-.side-who span b{display:inline;color:#c56f83;font-weight:650}
-.badge{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;font-size:11px;font-weight:650;line-height:1.2;background:#f4e7e9;color:#b2526a;white-space:nowrap}
-.badge:before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
-.badge.suspended{background:#f7efe1;color:#a67a2c}
-.badge.banned,.badge.expired{background:#fbe6e7;color:#c0394a}
-.side-nav{display:grid;gap:6px}
-.side-item{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border:0;border-radius:11px;background:transparent;color:#5f555c;font:600 13.5px/1.2 system-ui,sans-serif;text-align:left;cursor:pointer;transition:background .2s,color .2s}
-.side-item svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;opacity:.75}
-.side-item:hover{background:#f4eeee;color:#1c181d}
-.side-item.is-active{background:#f6e9ec;color:#b2526a}
-.side-help b{display:block;color:#1c181d;font-size:13.5px;margin-bottom:3px}
-.side-help p{color:#8b8086;font-size:12px;line-height:1.45}
-.side-help-btns{display:flex;gap:8px;margin-top:12px}
-.side-btn{flex:1;display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:8px 10px;border-radius:10px;border:1px solid #ebe5e4;background:#f4eeee;color:#4d4449;font:600 12.5px/1 system-ui,sans-serif;cursor:pointer;transition:background .2s,color .2s,border-color .2s}
-.side-btn:hover{border-color:#e5cfd4;background:#f6e9ec;color:#b2526a}
-.dash-main{display:grid;gap:16px;min-width:0}
-.d-card{min-width:0;padding:20px 22px;border:1px solid #ebe5e4;border-radius:18px;background:#fbfaf9;box-shadow:0 1px 2px #00000008;scroll-margin-top:96px}
-.d-card-head{display:flex;align-items:flex-start;gap:10px;padding-bottom:14px;border-bottom:1px solid #f0eaea}
-.d-card-head h2{margin:0 0 2px;color:#1c181d;font-size:15.5px;font-weight:700}
-.d-card-head p{margin:0;color:#8b8086;font-size:12.5px}
-.d-ic{flex:none;display:inline-grid;place-items:center;width:18px;height:18px;margin-top:1px}
-.d-ic svg,.d-col-top svg,.sub-until svg,.d-download svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.d-row{display:flex;align-items:center;gap:12px;padding:14px 0}
-.d-row .d-ic{color:#7a7075}
-.d-row-body{flex:1;min-width:0}
-.d-row-body small{display:block;color:#8b8086;font-size:12px;margin-bottom:2px}
-.d-row-body b{display:block;color:#1c181d;font-size:15.5px;font-weight:650;letter-spacing:.02em;overflow-wrap:anywhere}
-.d-btn-soft{flex:none;padding:10px 16px;border:1px solid #efe0e3;border-radius:11px;background:#f7ecee;color:#b2526a;font:650 12.5px/1.2 system-ui,sans-serif;cursor:pointer;white-space:nowrap;transition:background .2s,color .2s}
-.d-btn-soft:hover{background:#f2dde1;color:#9c4259}
-.d-cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding-top:14px;border-top:1px solid #f0eaea}
-.d-col{min-width:0;padding:0 4px}
-.d-col+.d-col{padding-left:16px;border-left:1px solid #f0eaea}
-.d-col-top{display:flex;align-items:center;gap:6px;color:#8b8086;font-size:12px;margin-bottom:4px}
-.d-col-top svg{width:13px;height:13px;opacity:.85}
-.d-col b{display:block;color:#1c181d;font-size:15px;font-weight:650;overflow-wrap:anywhere}
-.d-col .mono{font-size:13px}
-.d-hint{margin-top:14px;color:#a2989d;font-size:12px;line-height:1.45}
-.d-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-.mono{font-family:var(--mono)}
-.sub-big{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:16px 0 2px}
-.sub-big b{display:block;color:#1c181d;font-size:22px;font-weight:700;line-height:1.2;letter-spacing:-.01em}
-.sub-until{display:flex;align-items:center;gap:6px;margin-top:6px;color:#8b8086;font-size:12.5px}
-.d-download{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:46px;margin-top:16px;border:1px solid #c46a7e;border-radius:12px;background:#c46a7e;color:#fff;font:650 14px/1.2 system-ui,sans-serif;cursor:pointer;transition:background .2s,border-color .2s,box-shadow .2s}
-.d-download svg{width:16px;height:16px;stroke-width:2}
-.d-download:not(:disabled):hover{background:#b65c72;border-color:#b65c72;box-shadow:0 8px 20px #c46a7e33}
-.d-download:disabled{opacity:.5;cursor:not-allowed}
-.d-note{margin-top:12px;color:#8b8086;font-size:12px;line-height:1.45}
-.d-note.center{text-align:center}
-.d-note a{color:#c56f83;font-weight:600}
-.d-note a:hover{text-decoration:underline}
-footer{position:relative;z-index:1;border-top:1px solid var(--line);background:var(--panel-inset);padding:22px 0 26px;color:var(--dim);font-size:12px}
-.footer-row{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
-.footer-row a:hover{color:var(--text)}
-@media(max-width:760px){
-  .wrap{width:calc(100% - 28px)}
-  .nav{min-height:64px;gap:8px}
-  .nav-links a:not([aria-current="page"]){display:none}
-  .dash-grid{grid-template-columns:minmax(0,1fr)}
-  .d-two{grid-template-columns:minmax(0,1fr)}
-  .d-cols{grid-template-columns:minmax(0,1fr);gap:12px}
-  .d-col+.d-col{padding-left:4px;border-left:0;padding-top:12px;border-top:1px solid #f0eaea}
-  .d-row{flex-wrap:wrap}
-  .d-btn-soft{width:100%}
-  .side-nav{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .side-item{justify-content:center;padding:10px 6px;font-size:12.5px}
-  .side-item svg{display:none}
-}
-@media(prefers-reduced-motion:reduce){
-  .btn{transition:none}
-  .btn:hover{transform:none}
-  .key-field.invalid{animation:none}
-  .login-submit .spinner{animation-duration:1.4s}
-  .login-bg .orb,.login-bg .emblem,.login-bg .spark{animation:none}
-  .login-bg .spark{opacity:.3}
-}
-
-  .d-products{display:flex;flex-direction:column;gap:8px;margin-top:10px}
-  .d-product{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border:1px solid #f0e2e5;border-radius:12px;background:#fffafb}
-  .d-product-info{display:flex;flex-direction:column;gap:2px;min-width:0}
-  .d-product-info b{font-size:14px;color:#3d2b31}
-  .d-product-info small{font-size:12px;color:#8d7a80}
-  .d-product-switch{position:relative;display:inline-flex;width:42px;height:24px;flex:0 0 auto}
-  .d-product-switch input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
-  .d-product-switch i{position:absolute;inset:0;border-radius:999px;background:#eadade;transition:background .18s}
-  .d-product-switch i::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #00000022;transition:transform .18s}
-  .d-product-switch input:checked + i{background:#c46a7e}
-  .d-product-switch input:checked + i::after{transform:translateX(18px)}
-  .d-product-switch input:disabled + i{opacity:.65;cursor:not-allowed}
-
-  .d-product-status{flex:0 0 auto;display:inline-flex;align-items:center;padding:5px 10px;border-radius:999px;font-size:11.5px;font-weight:650;border:1px solid transparent}
-  .d-product-status.on{background:#eef7f1;border-color:#c6e3d4;color:#246b4c}
-  .d-product-status.off{background:#f6f2f1;border-color:#ebe5e4;color:#9a9095}
-
-/* Black login view (dashboard keeps its light-rose theme) */
-body.login-light:not(.in-dashboard){background:#050608;color:#eef1f5}
-body.login-light:not(.in-dashboard)::before{display:none}
-body.login-light:not(.in-dashboard) header{background:rgba(7,8,11,.88);border-bottom-color:rgba(255,255,255,.07)}
-body.login-light:not(.in-dashboard) .brand{color:#f5f6f8}
-body.login-light:not(.in-dashboard) .nav-links{color:#8e95a3}
-body.login-light:not(.in-dashboard) .nav-links a:hover{color:#fff}
-body.login-light:not(.in-dashboard) .nav-links [aria-current="page"]{color:#fff;border-color:rgba(255,255,255,.12);background:rgba(255,255,255,.06)}
-body.login-light:not(.in-dashboard) .btn-ghost{background:#0f1116;border-color:rgba(255,255,255,.1);color:#e8eaee}
-body.login-light:not(.in-dashboard) .btn-ghost:hover{border-color:#c46a7e;background:#14161c}
-body.login-light:not(.in-dashboard) footer{background:#07080b;border-top-color:rgba(255,255,255,.07);color:#7f8795}
-body.login-light:not(.in-dashboard) .footer-row a:hover{color:#fff}
-body.login-light:not(.in-dashboard) .login-bg .grid{background-image:radial-gradient(rgba(255,255,255,.07) 1.1px,transparent 1.3px);-webkit-mask-image:radial-gradient(ellipse 70% 62% at 50% 44%,#000 0,transparent 78%);mask-image:radial-gradient(ellipse 70% 62% at 50% 44%,#000 0,transparent 78%)}
-body.login-light:not(.in-dashboard) .login-bg .orb{filter:blur(100px);opacity:.22}
-body.login-light:not(.in-dashboard) .login-bg .orb-a{background:radial-gradient(circle,#c46a7e,transparent 70%)}
-body.login-light:not(.in-dashboard) .login-bg .orb-b{background:radial-gradient(circle,#5b3a49,transparent 70%)}
-body.login-light:not(.in-dashboard) .login-bg .orb-c{background:radial-gradient(circle,#2a2d36,transparent 70%)}
-body.login-light:not(.in-dashboard) .login-bg .emblem{opacity:.05;filter:grayscale(1) invert(1) blur(1px)}
-body.login-light:not(.in-dashboard) .login-bg .spark,
-body.login-light:not(.in-dashboard) .login-bg .spark:nth-of-type(3n),
-body.login-light:not(.in-dashboard) .login-bg .spark:nth-of-type(3n+1){background:#c46a7e;box-shadow:0 0 10px #c46a7e;opacity:.42}
-.login-card{position:relative;padding:32px 30px 28px;border:1px solid rgba(255,255,255,.08);border-radius:22px;background:linear-gradient(180deg,rgba(15,17,22,.94),rgba(9,10,13,.96));box-shadow:0 28px 80px rgba(0,0,0,.55),inset 0 1px rgba(255,255,255,.05);backdrop-filter:blur(14px)}
-.signin-eyebrow{color:#c9ced8}
-.signin-eyebrow svg{color:#c46a7e}
-#login-title{color:#f7f8fa}
-.login-card label{color:#c9ced8}
-.login-card label svg{color:#c46a7e}
-.key-field{background:#0c0e13;border-color:rgba(255,255,255,.1);box-shadow:inset 0 1px rgba(255,255,255,.03)}
-.key-field:focus-within{border-color:#c46a7e;box-shadow:0 0 0 3px rgba(196,106,126,.2)}
-.key-field input{color:#f2f4f7}
-.key-field input::placeholder{color:#5c6472}
-.key-paste{background:#191c24;color:#c9ced8}
-.key-paste:hover{background:#232732;color:#fff}
-.key-clear{color:#7c8492}
-.key-clear:hover{color:#fff;background:#1c2028}
-.key-field.invalid{border-color:#e05565;box-shadow:0 0 0 3px rgba(224,85,101,.25)}
-.note-buy{color:#d7909e}
-.note-buy:hover{color:#f0b1bc}
-.continue-divider{color:#7c8492}
-.continue-divider:before,.continue-divider:after{border-top-color:rgba(255,255,255,.12)}
-.login-submit{background:#c46a7e;border-color:#c46a7e;color:#fff;box-shadow:0 10px 26px rgba(196,106,126,.28)}
-.login-submit:not(:disabled):hover{background:#d07b8d;border-color:#d07b8d;box-shadow:0 12px 30px rgba(196,106,126,.38)}
-.login-submit .spinner{border-color:rgba(255,255,255,.35);border-top-color:#fff}
-.login-card>.note,#key-note{color:#7c8492}
-.error{background:#1d0e12;border-color:#4a1d25;color:#f4a6ae}
-.error:before{background:#e05565}
-
-/* Keep the login heading inside the dark card at every viewport */
-#login-title{font-size:clamp(23px,6.2vw,40px);line-height:1.1;letter-spacing:-.04em;white-space:nowrap;max-width:100%;text-align:center;overflow-wrap:normal}
-.login-card{padding:30px clamp(20px,5.4vw,30px) 26px}
-.signin-eyebrow{margin-bottom:10px}
-
-/* Black dashboard view */
-body.login-light.in-dashboard{background:#050608;color:#eef1f5}
-body.login-light.in-dashboard::before{display:none}
-body.login-light.in-dashboard header{background:rgba(7,8,11,.88);border-bottom-color:rgba(255,255,255,.07)}
-body.login-light.in-dashboard .brand,
-body.login-light.in-dashboard .brand .brand-bolt{color:#f5f6f8}
-body.login-light.in-dashboard .nav-links{color:#8e95a3}
-body.login-light.in-dashboard .nav-links a:hover{color:#fff}
-body.login-light.in-dashboard .nav-links [aria-current="page"]{color:#fff;border-color:rgba(255,255,255,.12);background:rgba(255,255,255,.06)}
-body.login-light.in-dashboard .btn-ghost{background:#0f1116;border-color:rgba(255,255,255,.1);color:#e8eaee}
-body.login-light.in-dashboard .btn-ghost:hover{border-color:#c46a7e;background:#14161c}
-body.login-light.in-dashboard footer{background:#07080b;border-top-color:rgba(255,255,255,.07);color:#7f8795}
-body.login-light.in-dashboard .footer-row a:hover{color:#fff}
-body.login-light.in-dashboard main{padding-top:clamp(24px,4vw,40px)}
-
-body.login-light.in-dashboard .dash-head h1{color:#f7f8fa}
-body.login-light.in-dashboard .dash-head h1 span{color:#d7909e}
-body.login-light.in-dashboard .dash-head p{color:#8b93a1}
-body.login-light.in-dashboard .side-card{background:#0d0f14;border-color:rgba(255,255,255,.08);box-shadow:0 18px 50px rgba(0,0,0,.32)}
-body.login-light.in-dashboard .side-profile{border-bottom-color:rgba(255,255,255,.07)}
-body.login-light.in-dashboard .side-avatar{width:38px;height:38px;border-radius:0;background:transparent;box-shadow:none;color:#d7909e}
-body.login-light.in-dashboard .side-avatar svg{width:30px;height:30px;filter:drop-shadow(0 0 10px rgba(196,106,126,.35))}
-body.login-light.in-dashboard .side-who b{color:#f2f4f7}
-body.login-light.in-dashboard .side-who span{color:#8b93a1}
-body.login-light.in-dashboard .side-who span b{color:#d7909e}
-body.login-light.in-dashboard .badge{background:rgba(196,106,126,.14);color:#e0a0ad}
-body.login-light.in-dashboard .badge.suspended{background:rgba(229,191,122,.12);color:#e5bf7a}
-body.login-light.in-dashboard .badge.banned,
-body.login-light.in-dashboard .badge.expired{background:rgba(224,85,101,.14);color:#ff9aa5}
-body.login-light.in-dashboard .side-item{color:#9aa3b2}
-body.login-light.in-dashboard .side-item:hover{background:rgba(255,255,255,.05);color:#fff}
-body.login-light.in-dashboard .side-item.is-active{background:rgba(196,106,126,.16);color:#e8a3b0}
-body.login-light.in-dashboard .side-btn{background:#12151b;border-color:rgba(255,255,255,.1);color:#dfe4ec}
-body.login-light.in-dashboard .side-btn:hover{background:#1a1e26;border-color:#c46a7e;color:#f0b1bc}
-body.login-light.in-dashboard .d-card{background:#0d0f14;border-color:rgba(255,255,255,.08);box-shadow:0 18px 50px rgba(0,0,0,.32)}
-body.login-light.in-dashboard .d-card-head{border-bottom-color:rgba(255,255,255,.07)}
-body.login-light.in-dashboard .d-card-head h2{color:#f2f4f7}
-body.login-light.in-dashboard .d-card-head p{color:#8b93a1}
-body.login-light.in-dashboard .d-ic,
-body.login-light.in-dashboard .d-row .d-ic{color:#a58b92}
-body.login-light.in-dashboard .d-row-body small{color:#8b93a1}
-body.login-light.in-dashboard .d-row-body b{color:#f2f4f7}
-body.login-light.in-dashboard .d-row-body b.mono{color:#d5dbe6;font-size:13px}
-body.login-light.in-dashboard .d-btn-soft{background:rgba(196,106,126,.12);border-color:rgba(196,106,126,.3);color:#e8a3b0}
-body.login-light.in-dashboard .d-btn-soft:hover{background:rgba(196,106,126,.22);color:#fff}
-body.login-light.in-dashboard .d-cols{border-top-color:rgba(255,255,255,.07)}
-body.login-light.in-dashboard .d-col+.d-col{border-left-color:rgba(255,255,255,.07)}
-body.login-light.in-dashboard .d-col-top{color:#8b93a1}
-body.login-light.in-dashboard .d-col b{color:#f2f4f7}
-body.login-light.in-dashboard .d-col .mono{color:#d5dbe6;font-size:12px;word-break:break-all}
-body.login-light.in-dashboard .d-hint,
-body.login-light.in-dashboard .d-note{color:#7f8795}
-body.login-light.in-dashboard .d-note a{color:#e0a0ad}
-body.login-light.in-dashboard .d-product{background:#11141a;border-color:rgba(255,255,255,.08)}
-body.login-light.in-dashboard .d-product-info b{color:#eef1f5}
-body.login-light.in-dashboard .d-product-info small{color:#8b93a1}
-body.login-light.in-dashboard .d-product-status.on{background:rgba(74,222,128,.12);border-color:rgba(74,222,128,.3);color:#7dd6a4}
-body.login-light.in-dashboard .d-product-status.off{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.08);color:#6f7888}
-body.login-light.in-dashboard .sub-big b{color:#f2f4f7}
-body.login-light.in-dashboard .sub-until{color:#8b93a1}
-body.login-light.in-dashboard .d-download{background:#c46a7e;border-color:#c46a7e;color:#fff}
-body.login-light.in-dashboard .d-download:not(:disabled):hover{background:#d07b8d;border-color:#d07b8d;box-shadow:0 8px 20px rgba(196,106,126,.3)}
-@media(max-width:760px){
-  body.login-light.in-dashboard .d-col+.d-col{padding-left:4px;border-left:0;border-top:1px solid rgba(255,255,255,.07)}
-  body.login-light.in-dashboard .side-nav{grid-template-columns:1fr}
-}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0c1010">
+  <meta name="robots" content="noindex">
+  <title>Вход — Specter</title>
+  <link rel="icon" href="assets/s.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/newsreader.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/onest-ru.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css?v=mountains">
+  <link rel="stylesheet" href="account.css?v=dashboard">
+  <link rel="stylesheet" href="dashboard.css?v=download">
+  <script defer src="visit.js?v=2"></script>
+  <script defer src="page.js?v=account"></script>
+  <script defer src="account.js?v=1.7"></script>
 </head>
-<body class="login-light">
-<div class="login-bg" aria-hidden="true">
-  <i class="orb orb-a"></i><i class="orb orb-b"></i><i class="orb orb-c"></i>
-  <div class="grid"></div>
-  <img class="emblem" src="assets/specter-emblem.webp" alt="">
-  <span class="spark" style="left:8%;top:18%;--t:0s"></span>
-  <span class="spark" style="left:92%;top:12%;--t:1.1s"></span>
-  <span class="spark" style="left:16%;top:72%;--t:2.3s"></span>
-  <span class="spark" style="left:85%;top:78%;--t:.6s"></span>
-  <span class="spark" style="left:28%;top:10%;--t:3.1s"></span>
-  <span class="spark" style="left:72%;top:88%;--t:1.8s"></span>
-  <span class="spark" style="left:6%;top:48%;--t:2.9s"></span>
-  <span class="spark" style="left:95%;top:52%;--t:.3s"></span>
-  <span class="spark" style="left:24%;top:88%;--t:1.5s"></span>
-  <span class="spark" style="left:76%;top:24%;--t:3.6s"></span>
-  <span class="spark" style="left:40%;top:8%;--t:.9s"></span>
-  <span class="spark" style="left:60%;top:94%;--t:2.6s"></span>
-</div>
-<header>
-  <div class="wrap nav">
-    <a class="brand" href="/"><svg class="brand-bolt" viewBox="0 0 64 64" aria-hidden="true"><path fill="currentColor" d="M42 3 11 37h16.5L20 61l33-37H36.5L42 3z"/></svg><span>Specter</span></a>
-    <nav class="nav-links" aria-label="Навигация">
-      <a href="/#hud-demo">HUD-демо</a>
-      <a href="/#modules">Модули</a>
-      <a href="/#faq">Вопросы</a>
-      <a href="/account" aria-current="page">Вход</a>
-    </nav>
-    <a class="btn btn-ghost btn-small" href="https://funpay.com/users/7776085/" target="_blank" rel="noopener">Купить</a>
-  </div>
-</header>
-
-<main>
-  <div class="wrap">
-    <section class="login-layout" id="loginCard" aria-labelledby="login-title">
-      <div class="login-card">
-        <div class="signin-eyebrow">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 8l-4 4 4 4M6 12h10"></path></svg>
-          <span>Вход в Specter</span>
+<body class="account">
+  <header>
+    <div class="wrap bar">
+      <a class="brand" href="index.html"><img src="assets/s.svg" width="34" height="34" alt="">Specter</a>
+      <a class="login" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12H3m8-8-8 8 8 8"/></svg>На главную</a>
+    </div>
+  </header>
+  <main class="hero">
+    <div class="scenery summit visible" aria-hidden="true">
+      <picture class="still">
+        <source media="(max-aspect-ratio: 3/4)" srcset="assets/summit-m.webp">
+        <img src="assets/summit.webp" fetchpriority="high" alt="">
+      </picture>
+    </div>
+    <div class="particles" aria-hidden="true"></div>
+    <section class="login-card" id="loginCard" aria-labelledby="login-title">
+      <img class="key-art" src="assets/key.svg" width="160" height="108" alt="">
+      <h1 id="login-title">Вход в <span>Specter</span></h1>
+      <p class="welcome">Введи лицензионный ключ, чтобы открыть кабинет.</p>
+      <form id="loginForm" autocomplete="off" novalidate>
+        <label for="keyInput">Лицензионный ключ</label>
+        <div class="key-field" id="keyField">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 15v2"/></svg>
+          <input id="keyInput" type="text" placeholder="SPECTER-XXXXX-XXXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="preview-note">
+          <button type="button" id="keyClear" aria-label="Очистить поле" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+          <button type="button" id="keyPaste">Вставить</button>
         </div>
-        <h1 id="login-title">С возвращением.</h1>
-        <form id="loginForm" novalidate>
-          <label for="keyInput"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4"></circle><path d="m11 12 9-9m-3 3 3 3m-6 0 2 2"></path></svg>Лицензионный ключ</label>
-          <div class="key-field" id="keyField">
-            <input id="keyInput" type="text" placeholder="SPECTER-XXXXX-XXXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="key-note">
-            <button class="key-clear" id="keyClear" type="button" title="Очистить" aria-label="Очистить поле" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"></path></svg></button>
-            <button class="key-paste" id="keyPaste" type="button" title="Вставить ключ из буфера">Вставить</button>
-          </div>
-          <div class="field-foot"><a class="note-buy" href="https://funpay.com/users/7776085/" target="_blank" rel="noopener">Нет ключа? Купить</a></div>
-          <div class="continue-divider"><span>Вход</span></div>
-          <button class="btn btn-primary login-submit" id="loginButton" type="submit"><span class="spinner" aria-hidden="true"></span><span class="label">Войти</span></button>
-        </form>
-        <div class="error" id="loginError" role="alert" hidden></div>
-        <p class="note" id="key-note">Сессия 12 часов</p>
-      </div>
+        <div id="loginError" role="alert" hidden></div>
+        <button class="button login-submit" type="submit" id="loginButton">
+          <span class="label">Войти</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18m-7-7 7 7-7 7"/></svg>
+        </button>
+      </form>
+      <p class="buy-key">Нет ключа? <a href="index.html#pricing">Выбрать тариф</a></p>
+      <p id="preview-note">Ключ привязывается к одному ПК <span>·</span> <a href="https://funpay.com/users/7776085/" target="_blank" rel="noopener noreferrer">Поддержка&nbsp;↗</a></p>
     </section>
-
-    <section class="dashboard" id="dashboard" hidden>
-      <div class="dash-head">
-        <h1>С возвращением, <span id="greetName">Specter</span></h1>
-        <p>Управляй ключом и обновлениями в одном месте.</p>
+    <section class="dashboard" aria-labelledby="dashboard-title" hidden>
+      <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+        <symbol id="key" viewBox="0 0 24 24"><circle cx="7.5" cy="16.5" r="4.5"/><path d="M11 13 21 3m-4 4 3 3m-6 0 2 2"/></symbol>
+        <symbol id="box" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10M7.5 4.5l9 5"/></symbol>
+        <symbol id="card" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20M6 15h4"/></symbol>
+        <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v2q0 3 3 3h10q3 0 3-3v-2"/></symbol>
+        <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5V4q0-2-2-2H5Q2 2 2 5v8q0 2 2 2h1"/></symbol>
+        <symbol id="exit" viewBox="0 0 24 24"><path d="M10 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h5m5-14 5 5-5 5m5-5H8"/></symbol>
+        <symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+      </svg>
+      <div class="dash-welcome">
+        <h1 id="dashboard-title" tabindex="-1">С возвращением, <span id="greetName">—</span></h1>
+        <p>Лицензия Specter <span>·</span> <a href="index.html">На главную&nbsp;↗</a></p>
       </div>
-
-      <div class="dash-grid">
-        <aside class="side">
-          <div class="side-card">
-            <div class="side-profile">
-              <span class="side-avatar" aria-hidden="true"><svg viewBox="0 0 64 64"><path fill="currentColor" d="M42 3 11 37h16.5L20 61l33-37H36.5L42 3z"/></svg></span>
-              <div class="side-who">
-                <b>Specter</b>
-                <span>ID: <b id="sideId">—</b></span>
-              </div>
-              <span class="badge" id="statusBadge">—</span>
+      <div class="dash-layout">
+        <aside>
+          <div class="pane profile">
+            <div class="identity">
+              <img src="assets/s.svg" width="36" height="36" alt="">
+              <div><strong>Specter</strong><small>ID: <span id="sideId">—</span></small></div>
+              <span class="status" id="statusBadge">—</span>
             </div>
-            <nav class="side-nav" aria-label="Разделы кабинета">
-              <button type="button" class="side-item is-active" data-scroll="panel-key"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4"></circle><path d="m11 12 9-9m-3 3 3 3m-6 0 2 2"></path></svg>Ключ</button>
-            </nav>
+            <div class="dash-links" role="group" aria-label="Разделы кабинета">
+              <button type="button" aria-controls="license" aria-current="true"><svg aria-hidden="true"><use href="#key"/></svg>Ключ</button>
+              <button type="button" aria-controls="products"><svg aria-hidden="true"><use href="#box"/></svg>Продукты</button>
+              <button type="button" aria-controls="subscription"><svg aria-hidden="true"><use href="#card"/></svg>Подписка</button>
+              <button type="button" aria-controls="updates"><svg aria-hidden="true"><use href="#download"/></svg>Обновление</button>
+            </div>
           </div>
-          <div class="side-card side-help">
-            <div class="side-help-btns">
-              <a class="side-btn" href="https://funpay.com/users/7776085/" target="_blank" rel="noopener">FunPay</a>
-              <button class="side-btn" id="logoutButton" type="button">Выйти</button>
-            </div>
+          <div class="pane dash-actions">
+            <a href="https://funpay.com/users/7776085/" target="_blank" rel="noopener noreferrer">FunPay <svg aria-hidden="true"><use href="#out"/></svg></a>
+            <button id="logout" type="button"><svg aria-hidden="true"><use href="#exit"/></svg>Выйти</button>
           </div>
         </aside>
-
-        <div class="dash-main">
-          <div class="d-card" id="panel-key">
-            <div class="d-card-head">
-              <span class="d-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.6"></circle><path d="M4.5 20c.8-3.6 3.8-5.5 7.5-5.5s6.7 1.9 7.5 5.5"></path></svg></span>
-              <div><h2>Данные ключа</h2><p>Информация о лицензии и привязке к ПК</p></div>
+        <div class="dash-content">
+          <section class="pane license" id="license" tabindex="-1">
+            <h2><svg aria-hidden="true"><use href="#key"/></svg>Данные ключа</h2>
+            <div class="license-line">
+              <div><small>Лицензионный ключ</small><code id="rowKey">—</code></div>
+              <button id="copyKey" type="button"><svg aria-hidden="true"><use href="#copy"/></svg><span aria-live="polite">Скопировать</span></button>
             </div>
-            <div class="d-row">
-              <span class="d-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4"></circle><path d="m11 12 9-9m-3 3 3 3m-6 0 2 2"></path></svg></span>
-              <div class="d-row-body"><small>Лицензионный ключ</small><b class="mono" id="rowKey">—</b></div>
-              <button class="d-btn-soft" id="copyKey" type="button">Скопировать</button>
+            <dl class="facts">
+              <div><dt>Статус</dt><dd class="positive" id="rowStatus">—</dd></div>
+              <div><dt>Истекает</dt><dd id="rowExpires">—</dd></div>
+              <div><dt><span class="bound-label">Привязано </span>ПК</dt><dd><span id="machines">0</span> из <span id="maxMachines">1</span></dd></div>
+            </dl>
+          </section>
+          <section class="pane products" id="products" tabindex="-1">
+            <h2><svg aria-hidden="true"><use href="#box"/></svg>Продукты</h2>
+            <div class="product-row">
+              <img src="assets/s.svg" width="34" height="34" alt="">
+              <div><strong>Specter External</strong><small>Roblox · Windows 10 / 11</small></div>
+              <span class="status" id="productSpecterState">—</span>
             </div>
-            <div class="d-cols">
-              <div class="d-col"><span class="d-col-top">Статус</span><b id="rowStatus">—</b></div>
-              <div class="d-col"><span class="d-col-top"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 7.5V12l3 2"></path></svg>Истекает</span><b id="rowExpires">—</b></div>
-              <div class="d-col"><span class="d-col-top"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="11.5" rx="2"></rect><path d="M9 20h6m-3-4v4"></path></svg>Привязано ПК</span><b><span id="machines">0</span> из <span id="maxMachines">1</span></b></div>
-            </div>
-          </div>
-
-          <div class="d-card" id="panel-products">
-            <div class="d-card-head">
-              <span class="d-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"></rect><path d="M8 12h8M12 8v8"></path></svg></span>
-              <div><h2>Продукты</h2><p>Доступ по ключу</p></div>
-            </div>
-            <div class="d-products">
-              <label class="d-product"><span class="d-product-info"><b>Specter External Roblox</b><small>чит для Roblox</small></span><span class="d-product-status" id="productSpecterState">-</span></label>
-            </div>
-          </div>
-
-          <div class="d-two">
-            <div class="d-card" id="panel-sub">
-              <div class="d-card-head">
-                <span class="d-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2.5"></rect><path d="M3 10.5h18M7 15h4"></path></svg></span>
-                <div><h2>Подписка</h2><p>Статус подписки и срок действия</p></div>
-              </div>
-              <div class="sub-big">
-                <div><b id="daysLeft">—</b><small class="sub-until"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 7.5V12l3 2"></path></svg>До <span id="expiresAt">—</span></small></div>
-                <span class="badge" id="subBadge">—</span>
-              </div>
-            </div>
-
-            <div class="d-card" id="panel-dl">
-              <div class="d-card-head">
-                <span class="d-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-4.5-4.5L12 15l4.5-4.5M5 19.5h14"></path></svg></span>
-                <div><h2 id="updateTitle">Загрузки</h2><p id="updateText">Скачай актуальную версию Specter</p></div>
-              </div>
-              <div class="d-cols">
-                <div class="d-col"><span class="d-col-top">Версия</span><b id="upVersion">—</b></div>
-                <div class="d-col"><span class="d-col-top">Размер</span><b id="upSize">—</b></div>
-                <div class="d-col"><span class="d-col-top">SHA-256</span><b class="mono" id="upSha">—</b></div>
-              </div>
-              <button class="d-download" id="downloadButton" type="button" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-4.5-4.5L12 15l4.5-4.5M5 19.5h14"></path></svg><span class="label">Скачать обновление</span></button>
-              <p class="d-note center" id="updateNote">Проверка обновлений доступна после входа.</p>
-            </div>
-          </div>
+          </section>
+          <section class="pane subscription" id="subscription" tabindex="-1">
+            <h2><svg aria-hidden="true"><use href="#card"/></svg>Подписка</h2>
+            <div class="remaining"><strong id="daysLeft">—</strong><span class="status" id="subBadge">—</span></div>
+            <p>До <span id="expiresAt">—</span></p>
+            <a href="index.html#pricing">Продлить подписку <svg aria-hidden="true"><use href="#out"/></svg></a>
+          </section>
+          <section class="pane updates" id="updates" tabindex="-1">
+            <h2><svg aria-hidden="true"><use href="#download"/></svg>Обновление</h2>
+            <dl class="facts">
+              <div><dt>Версия</dt><dd id="upVersion">1.7</dd></div>
+              <div><dt>Размер</dt><dd id="upSize">—</dd></div>
+              <div><dt>SHA-256</dt><dd id="upSha">—</dd></div>
+            </dl>
+            <button class="button download-link" id="downloadButton" type="button" disabled>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path class="download-arrow" d="M12 2.5V15m-5-5 5 5 5-5"/>
+                <path d="M3.5 15.5V18a3 3 0 0 0 3 3h11a3 3 0 0 0 3-3v-2.5"/>
+              </svg>
+              <span class="label">Скачать обновление</span>
+            </button>
+            <p class="update-note" id="updateNote">Проверка обновлений...</p>
+          </section>
         </div>
       </div>
     </section>
-  </div>
-</main>
-
-<footer>
-  <div class="wrap footer-row">
-    <div>© 2026 Specter. Все права защищены.</div>
-    <div><a href="/">На главную</a> · <a href="/account">Вход</a></div>
-  </div>
-</footer>
-
-<script>
-(function () {
-  function resolveApiBases(hostname) {
-    return (hostname === 'localhost' || hostname === '127.0.0.1')
-      ? ['http://127.0.0.1:8787']
-      : ['https://api.specter111.site', 'https://license.specter111.site'];
-  }
-  const API_BASES = resolveApiBases(window.location.hostname);
-  let activeApi = API_BASES[0];
-  const SESSION_STORAGE_KEY = 'specter_portal_session';
-  const SESSION_TTL_MS = 12 * 60 * 60 * 1000;
-  const loginCard = document.getElementById('loginCard');
-  const dashboard = document.getElementById('dashboard');
-  const loginForm = document.getElementById('loginForm');
-  const keyInput = document.getElementById('keyInput');
-  const keyField = document.getElementById('keyField');
-  const keyPaste = document.getElementById('keyPaste');
-  const keyClear = document.getElementById('keyClear');
-  const loginButton = document.getElementById('loginButton');
-  const loginLabel = loginButton.querySelector('.label');
-  const loginError = document.getElementById('loginError');
-  let portalToken = '';
-  let lastUpdateMeta = null;
-
-  function token() {
-    if (portalToken) return portalToken;
-    try {
-      const raw = window.sessionStorage.getItem(SESSION_STORAGE_KEY);
-      if (!raw) return '';
-      const parsed = JSON.parse(raw);
-      if (parsed && typeof parsed.token === 'string' && parsed.token &&
-          Number.isFinite(parsed.expiresAt) && Date.now() < parsed.expiresAt) {
-        portalToken = parsed.token;
-        return portalToken;
-      }
-      window.sessionStorage.removeItem(SESSION_STORAGE_KEY);
-    } catch (error) { /* sessionStorage unavailable */ }
-    return '';
-  }
-  function setToken(value) {
-    portalToken = String(value || '');
-    try {
-      if (portalToken) {
-        window.sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify({
-          token: portalToken,
-          expiresAt: Date.now() + SESSION_TTL_MS
-        }));
-      } else {
-        window.sessionStorage.removeItem(SESSION_STORAGE_KEY);
-      }
-    } catch (error) { /* keep in memory fallback */ }
-  }
-  function clearToken() {
-    portalToken = '';
-    lastUpdateMeta = null;
-    try { window.sessionStorage.removeItem(SESSION_STORAGE_KEY); } catch (error) {}
-  }
-  function setError(message) {
-    loginError.textContent = message || '';
-    loginError.hidden = !message;
-    if (message) {
-      keyField.classList.remove('invalid');
-      void keyField.offsetWidth;
-      keyField.classList.add('invalid');
-    } else {
-      keyField.classList.remove('invalid');
-    }
-  }
-  function syncKeyUi() {
-    keyClear.hidden = keyInput.value.length === 0;
-  }
-
-  async function fetchWithTimeout(url, options, timeoutMs) {
-    const controller = new AbortController();
-    const timer = setTimeout(function () { controller.abort(); }, timeoutMs);
-    try {
-      return await fetch(url, Object.assign({}, options, { signal: controller.signal }));
-    } finally {
-      clearTimeout(timer);
-    }
-  }
-
-  async function requestAt(base, path, options) {
-    const headers = Object.assign({ Accept: 'application/json' }, options.headers || {});
-    if (options.body) headers['Content-Type'] = 'application/json';
-    const current = token();
-    if (current) headers.Authorization = 'Bearer ' + current;
-    const response = await fetchWithTimeout(base + path, Object.assign({}, options, { headers }), 7000);
-    let data = {};
-    try { data = await response.json(); } catch (error) { data = {}; }
-    if (!response.ok) {
-      const message = data.detail || data.error || 'Ошибка запроса';
-      const failure = new Error(message);
-      failure.status = response.status;
-      throw failure;
-    }
-    return data;
-  }
-
-  async function request(path, options = {}) {
-    let networkError = null;
-    for (const base of API_BASES) {
-      try {
-        const data = await requestAt(base, path, options);
-        activeApi = base;
-        return data;
-      } catch (error) {
-        if (!error || (error.name !== 'TypeError' && error.name !== 'AbortError')) throw error;
-        networkError = error;
-      }
-    }
-    const failure = new Error('Не удалось связаться с сервером. Отключи VPN/блокировщик, попробуй другой браузер или сеть.');
-    failure.cause = networkError;
-    throw failure;
-  }
-
-  function formatDate(value) {
-    if (!value) return 'Бессрочно';
-    const date = new Date(value);
-    return Number.isNaN(date.getTime()) ? value : date.toLocaleDateString('ru-RU');
-  }
-
-  function plural(n, one, few, many) {
-    const m10 = n % 10, m100 = n % 100;
-    if (m10 === 1 && m100 !== 11) return one;
-    if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return few;
-    return many;
-  }
-
-  const productSpecterState = document.getElementById('productSpecterState');
-  function renderProductStatus(element, enabled) {
-    if (!element) return;
-    element.textContent = enabled ? 'Включён' : 'Недоступен';
-    element.className = 'd-product-status ' + (enabled ? 'on' : 'off');
-  }
-  function renderProducts(products) {
-    renderProductStatus(productSpecterState, !products || products.specter !== false);
-  }
-
-  function render(license) {
-    loginCard.hidden = true;
-    document.body.classList.add('in-dashboard');
-    dashboard.hidden = false;
-    setError('');
-    const fullKey = license.key || license.keyHint || '—';
-    const blocks = String(fullKey).split('-').filter(Boolean);
-    const shortId = (blocks.length ? blocks[blocks.length - 1] : String(fullKey)).replace(/[^A-Za-z0-9]/g, '').slice(-6) || 'SPECTER';
-    const days = license.daysLeft;
-    const daysText = days === null || days === undefined ? 'Бессрочно' : (days <= 0 ? '0 дней' : days + ' ' + plural(days, 'день', 'дня', 'дней'));
-    const statusText = license.status === 'active' ? 'Активен' : license.status === 'suspended' ? 'Приостановлен' : license.status === 'banned' ? 'Забанен' : license.status;
-    const expiresText = formatDate(license.expiresAt);
-    document.getElementById('greetName').textContent = shortId;
-    document.getElementById('sideId').textContent = shortId;
-    document.getElementById('rowKey').textContent = fullKey;
-    document.getElementById('daysLeft').textContent = daysText;
-    document.getElementById('expiresAt').textContent = expiresText;
-    document.getElementById('rowExpires').textContent = expiresText;
-    document.getElementById('machines').textContent = license.machines ?? 0;
-    document.getElementById('maxMachines').textContent = license.maxMachines ?? 1;
-    ['statusBadge', 'subBadge'].forEach(function (id) {
-      const badge = document.getElementById(id);
-      badge.textContent = statusText;
-      badge.className = 'badge ' + (license.status || '');
-    });
-    document.getElementById('rowStatus').textContent = statusText;
-    renderProducts(license.products);
-  }
-
-  async function sha256Hex(buffer) {
-    if (!window.crypto || !window.crypto.subtle) return '';
-    const digest = await window.crypto.subtle.digest('SHA-256', buffer);
-    return Array.from(new Uint8Array(digest)).map(function (b) { return b.toString(16).padStart(2, '0'); }).join('');
-  }
-
-  async function downloadUpdate(button) {
-    const labelEl = button.querySelector('.label');
-    const label = labelEl ? labelEl.textContent : button.textContent;
-    button.disabled = true;
-    if (labelEl) labelEl.textContent = 'Скачивание...'; else button.textContent = 'Скачивание...';
-    try {
-      const response = await fetchWithTimeout(activeApi + '/v1/portal/download', {
-        headers: { Authorization: 'Bearer ' + token(), Accept: 'application/zip' },
-      }, 60000);
-      if (!response.ok) {
-        let data = {};
-        try { data = await response.json(); } catch (error) { data = {}; }
-        throw new Error(data.detail || data.error || 'Не удалось скачать файл');
-      }
-      const buffer = await response.arrayBuffer();
-      const expectedSha = (response.headers.get('x-specter-sha256') || (lastUpdateMeta && lastUpdateMeta.sha256) || '').toLowerCase();
-      if (expectedSha && /^[0-9a-f]{64}$/.test(expectedSha)) {
-        const actualSha = await sha256Hex(buffer);
-        if (actualSha && actualSha !== expectedSha) {
-          throw new Error('Контрольная сумма SHA-256 файла не совпала.');
-        }
-      }
-      const blob = new Blob([buffer], { type: 'application/zip' });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = (lastUpdateMeta && lastUpdateMeta.file) ? lastUpdateMeta.file : 'Specter-1.6.7.zip';
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
-      document.getElementById('updateNote').textContent = expectedSha
-        ? 'Скачивание началось (SHA-256 проверен).'
-        : 'Скачивание началось.';
-    } catch (error) {
-      document.getElementById('updateNote').textContent = error.message;
-    } finally {
-      button.disabled = false;
-      if (labelEl) labelEl.textContent = label; else button.textContent = label;
-    }
-  }
-
-  function formatSize(bytes) {
-    return bytes ? (bytes / 1048576).toFixed(1).replace('.', ',') + ' МБ' : '—';
-  }
-
-  function fillUpdateFields(data) {
-    document.getElementById('updateTitle').textContent = data.version ? ('Версия ' + data.version) : 'Загрузки';
-    document.getElementById('updateText').textContent = data.notes || 'Скачай актуальную версию Specter';
-    document.getElementById('upVersion').textContent = data.version || '—';
-    document.getElementById('upSize').textContent = formatSize(data.size);
-    document.getElementById('upSha').textContent = data.sha256 ? data.sha256.slice(0, 12) + '…' : '—';
-  }
-
-  async function loadUpdateInfo() {
-    try {
-      const data = await request('/v1/portal/update-info');
-      if (token()) return;
-      lastUpdateMeta = data;
-      fillUpdateFields(data);
-      const button = document.getElementById('downloadButton');
-      button.disabled = true;
-      button.onclick = null;
-      document.getElementById('updateNote').textContent = data.available
-        ? 'Войди по ключу, чтобы скачать обновление.'
-        : 'Обновлений пока нет.';
-    } catch (error) {
-      /* keep the static pre-login state */
-    }
-  }
-
-  async function loadUpdate() {
-    try {
-      const data = await request('/v1/portal/update');
-      lastUpdateMeta = data;
-      fillUpdateFields(data);
-      const button = document.getElementById('downloadButton');
-      button.disabled = !data.available;
-      button.onclick = data.available ? function () { downloadUpdate(button); } : null;
-      document.getElementById('updateNote').textContent = data.available
-        ? ''
-        : 'Обновлений пока нет.';
-    } catch (error) {
-      document.getElementById('updateNote').textContent = error.message;
-    }
-  }
-
-  async function refresh() {
-    try {
-      const data = await request('/v1/portal/me');
-      render(data.license);
-      await loadUpdate();
-    } catch (error) {
-      clearToken();
-      if (error.status === 401) setError('Сессия истекла. Войди по ключу заново.');
-      else setError(error.message);
-    }
-  }
-
-  loginForm.addEventListener('submit', async function (event) {
-    event.preventDefault();
-    const key = keyInput.value.trim();
-    if (!key) { setError('Введи ключ.'); return; }
-    setError('');
-    loginButton.disabled = true;
-    loginButton.classList.add('busy');
-    loginLabel.textContent = 'Проверка...';
-    try {
-      const data = await request('/v1/portal/login', {
-        method: 'POST',
-        body: JSON.stringify({ key: key }),
-      });
-      setToken(data.token);
-      keyInput.value = '';
-      syncKeyUi();
-      render(data.license);
-      await loadUpdate();
-    } catch (error) {
-      setError(error.message);
-      if (document.activeElement !== keyInput) keyInput.focus();
-    } finally {
-      loginButton.disabled = false;
-      loginButton.classList.remove('busy');
-      loginLabel.textContent = 'Войти';
-    }
-  });
-
-  function cleanKey(value) {
-    return String(value || '').trim().toUpperCase().replace(/[^A-Z0-9-]/g, '');
-  }
-
-  keyInput.addEventListener('input', function () {
-    const clean = cleanKey(keyInput.value);
-    if (clean !== keyInput.value) keyInput.value = clean;
-    syncKeyUi();
-    if (!loginError.hidden) setError('');
-  });
-
-  keyPaste.addEventListener('click', async function () {
-    try {
-      const text = await navigator.clipboard.readText();
-      if (!text || !text.trim()) {
-        setError('В буфере пусто — скопируй ключ ещё раз.');
-        keyInput.focus();
-        return;
-      }
-      keyInput.value = cleanKey(text);
-      setError('');
-      syncKeyUi();
-      keyInput.focus();
-    } catch (error) {
-      keyInput.focus();
-      setError('Браузер не дал доступ к буферу. Вставь ключ вручную (Ctrl+V).');
-    }
-  });
-
-  keyClear.addEventListener('click', function () {
-    keyInput.value = '';
-    setError('');
-    syncKeyUi();
-    keyInput.focus();
-  });
-
-  document.getElementById('logoutButton').addEventListener('click', function () {
-    clearToken();
-    dashboard.hidden = true;
-    document.body.classList.remove('in-dashboard');
-    loginCard.hidden = false;
-    setError('');
-  });
-
-  const copyButton = document.getElementById('copyKey');
-  copyButton.addEventListener('click', async function () {
-    const value = document.getElementById('rowKey').textContent.trim();
-    if (!value || value === '—') return;
-    try {
-      await navigator.clipboard.writeText(value);
-      const label = copyButton.textContent;
-      copyButton.textContent = 'Скопировано';
-      setTimeout(function () { copyButton.textContent = label; }, 1500);
-    } catch (error) {
-      const label = copyButton.textContent;
-      copyButton.textContent = 'Не удалось';
-      setTimeout(function () { copyButton.textContent = label; }, 1500);
-    }
-  });
-
-  document.querySelectorAll('.side-item[data-scroll]').forEach(function (item) {
-    item.addEventListener('click', function () {
-      const target = document.getElementById(item.dataset.scroll);
-      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      document.querySelectorAll('.side-item').forEach(function (other) { other.classList.toggle('is-active', other === item); });
-    });
-  });
-
-  if (token()) refresh();
-  else loadUpdateInfo();
-})();
-</script>
+    <div class="menu-view" aria-hidden="true">
+      <div class="menu-plane">
+        <img src="assets/ui-esp.png" alt="" width="780" height="554" draggable="false">
+      </div>
+    </div>
+    <div class="wrap horizon">
+      <button class="motion" hidden aria-label="Запустить анимацию фона и частиц">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path class="play" d="M7 4.5 19 12 7 19.5Z"/><path class="pause" d="M8 5v14m8-14v14"/></svg>
+      </button>
+      <div class="landscapes" role="group" aria-label="Выбрать пейзаж">
+        <button data-photo="summit" aria-pressed="true" aria-label="Горы" title="Горы"><img src="assets/summit-sm.webp" alt=""></button>
+        <button data-photo="forest" aria-pressed="false" aria-label="Лес" title="Лес"><img src="assets/forest-sm.webp" alt=""></button>
+        <button data-photo="winter" aria-pressed="false" aria-label="Фьорд" title="Фьорд"><img src="assets/winter-sm.webp" alt=""></button>
+      </div>
+    </div>
+  </main>
 </body>
 </html>
