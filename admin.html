@@ -219,6 +219,10 @@ footer{border-top-color:var(--line);color:var(--dim)}
 .tab-btn.active{background:var(--accent);border-color:var(--accent);color:#fff}
 .tabs{background:var(--card);border-color:var(--line)}
 #dashboardError{margin-bottom:12px}
+.days-adjust{display:flex;align-items:center;gap:4px;margin-top:5px}
+.days-adjust input{width:52px;padding:4px 5px;min-height:24px;font-size:11px;text-align:center;border-radius:6px}
+.days-adjust .btn{padding:4px 8px;font-size:11px;min-height:24px;border-radius:6px;line-height:1}
+.days-adjust .btn:disabled{opacity:.45;cursor:default}
 </style>
 </head>
 <body>
@@ -484,7 +488,44 @@ footer{border-top-color:var(--line);color:var(--dim)}
       statusCell.appendChild(badge); row.appendChild(statusCell);
 
       const expiresCell = document.createElement('td');
-      expiresCell.className = 'mono'; expiresCell.textContent = formatDate(key.expires_at); row.appendChild(expiresCell);
+      expiresCell.className = 'mono';
+      const expiresLabel = document.createElement('div');
+      expiresLabel.textContent = formatDate(key.expires_at);
+      expiresCell.appendChild(expiresLabel);
+      if (key.expires_at) {
+        const adjust = document.createElement('div');
+        adjust.className = 'days-adjust';
+        const amount = document.createElement('input');
+        amount.type = 'number'; amount.min = '1'; amount.max = '3650'; amount.step = '1'; amount.value = '7';
+        amount.setAttribute('aria-label', 'Количество дней');
+        amount.title = 'Сколько дней добавить или убавить';
+        const plus = document.createElement('button');
+        plus.type = 'button'; plus.className = 'btn btn-ghost'; plus.textContent = '+'; plus.title = 'Добавить дни';
+        const minus = document.createElement('button');
+        minus.type = 'button'; minus.className = 'btn btn-ghost'; minus.textContent = '−'; minus.title = 'Убавить дни';
+        async function adjustDays(sign) {
+          const days = Math.floor(Number(amount.value));
+          if (!Number.isFinite(days) || days < 1 || days > 3650) {
+            showError('dashboardError', 'Введите количество дней от 1 до 3650.');
+            return;
+          }
+          if (sign < 0 && !confirm('Убавить ' + days + ' дн. у ключа? Текущий срок: ' + formatDate(key.expires_at))) return;
+          plus.disabled = true; minus.disabled = true; amount.disabled = true;
+          showError('dashboardError', '');
+          try {
+            await api('/admin/keys/' + key.id + '/days', { method: 'POST', body: JSON.stringify({ days: sign * days }) });
+            await loadKeys();
+          } catch (error) {
+            if (error.status !== 401) showError('dashboardError', error.message);
+            plus.disabled = false; minus.disabled = false; amount.disabled = false;
+          }
+        }
+        plus.addEventListener('click', function () { adjustDays(1); });
+        minus.addEventListener('click', function () { adjustDays(-1); });
+        adjust.appendChild(amount); adjust.appendChild(plus); adjust.appendChild(minus);
+        expiresCell.appendChild(adjust);
+      }
+      row.appendChild(expiresCell);
 
       const machinesCell = document.createElement('td');
       machinesCell.textContent = String(key.machines ?? 0); row.appendChild(machinesCell);
