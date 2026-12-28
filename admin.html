@@ -218,11 +218,41 @@ footer{border-top-color:var(--line);color:var(--dim)}
 .tab-btn:hover{background:var(--accent-soft);color:var(--accent-strong)}
 .tab-btn.active{background:var(--accent);border-color:var(--accent);color:#fff}
 .tabs{background:var(--card);border-color:var(--line)}
-#dashboardError{margin-bottom:12px}
-.days-adjust{display:flex;align-items:center;gap:4px;margin-top:5px}
-.days-adjust input{width:52px;padding:4px 5px;min-height:24px;font-size:11px;text-align:center;border-radius:6px}
-.days-adjust .btn{padding:4px 8px;font-size:11px;min-height:24px;border-radius:6px;line-height:1}
+#dashboardError{margin-bottom:8px}
+/* Compact keys panel */
+main{padding:14px 0 24px}
+h1{font-size:21px}
+h2{font-size:13px;margin-bottom:7px}
+.dash-head{margin-bottom:8px}
+.cards{gap:8px;margin-bottom:9px}
+.card{padding:9px 11px;border-radius:11px}
+.card .value{font-size:18px}
+.card .label{font-size:9px;margin-bottom:2px}
+.panel{padding:11px 12px;border-radius:12px;margin-bottom:9px}
+.tabs{gap:4px;margin:0 0 8px;padding:4px}
+.tab-btn{padding:7px 12px;font-size:12px;border-radius:8px}
+.table-wrap{overflow-x:auto}
+table{min-width:760px}
+table th,table td{padding:4px 6px;font-size:11.5px}
+th{font-size:9px;letter-spacing:.8px;padding-top:5px;padding-bottom:5px}
+.mono{font-size:11px}
+.key-text{font-size:11px}
+.copy{margin-left:4px;min-height:22px!important;padding:2px 6px!important;font-size:10px!important;border-radius:6px!important}
+.key-id{margin-top:2px!important;font-size:10px!important;line-height:1.15}
+.badge{padding:2px 7px;font-size:10px}
+.actions{gap:3px}
+.actions .btn{padding:2px 6px;font-size:10px;min-height:22px;border-radius:6px}
+.flags{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px 8px}
+.flag-toggle{font-size:10px;gap:4px;white-space:normal;line-height:1.15}
+.flag-toggle input{width:11px;height:11px}
+.days-adjust{display:flex;align-items:center;gap:3px;margin-top:3px}
+.days-adjust input{width:58px;padding:2px 4px;min-height:22px;font-size:10.5px;text-align:center;border-radius:5px}
+.days-adjust .btn{padding:2px 7px;font-size:10px;min-height:22px;border-radius:5px;line-height:1}
 .days-adjust .btn:disabled{opacity:.45;cursor:default}
+.create{gap:6px;margin-bottom:8px}
+.create input{font-size:12px;padding:6px 8px;min-height:30px}
+.create .btn{height:30px;min-height:30px;padding:6px 12px;font-size:12px}
+.notice{margin-top:5px;font-size:11px}
 </style>
 </head>
 <body>
@@ -473,11 +503,11 @@ footer{border-top-color:var(--line);color:var(--dim)}
       } else {
         keyText.textContent = key.key_hint || '—';
         const hidden = document.createElement('div');
-        hidden.className = 'notice'; hidden.textContent = 'полный ключ недоступен';
+        hidden.className = 'notice key-id'; hidden.textContent = 'полный ключ недоступен';
         keyCell.appendChild(keyText); keyCell.appendChild(hidden);
       }
       const idLine = document.createElement('div');
-      idLine.className = 'notice'; idLine.textContent = 'ID: ' + key.id;
+      idLine.className = 'notice key-id'; idLine.textContent = 'ID: ' + key.id;
       keyCell.appendChild(idLine);
       row.appendChild(keyCell);
 
@@ -496,33 +526,35 @@ footer{border-top-color:var(--line);color:var(--dim)}
         const adjust = document.createElement('div');
         adjust.className = 'days-adjust';
         const amount = document.createElement('input');
-        amount.type = 'number'; amount.min = '1'; amount.max = '3650'; amount.step = '1'; amount.value = '7';
-        amount.setAttribute('aria-label', 'Количество дней');
-        amount.title = 'Сколько дней добавить или убавить';
-        const plus = document.createElement('button');
-        plus.type = 'button'; plus.className = 'btn btn-ghost'; plus.textContent = '+'; plus.title = 'Добавить дни';
-        const minus = document.createElement('button');
-        minus.type = 'button'; minus.className = 'btn btn-ghost'; minus.textContent = '−'; minus.title = 'Убавить дни';
-        async function adjustDays(sign) {
-          const days = Math.floor(Number(amount.value));
-          if (!Number.isFinite(days) || days < 1 || days > 3650) {
-            showError('dashboardError', 'Введите количество дней от 1 до 3650.');
+        amount.type = 'number'; amount.min = '-3650'; amount.max = '3650'; amount.step = '1'; amount.value = '7';
+        amount.placeholder = '7 / -3';
+        amount.setAttribute('aria-label', 'Дни: плюс добавить, минус убавить');
+        amount.title = 'Положительное число — добавить дни, отрицательное — убавить';
+        const apply = document.createElement('button');
+        apply.type = 'button'; apply.className = 'btn btn-primary'; apply.textContent = 'Apply'; apply.title = 'Применить изменение срока';
+        async function applyDays() {
+          const days = Math.trunc(Number(amount.value));
+          if (!Number.isFinite(days) || days === 0 || Math.abs(days) > 3650) {
+            showError('dashboardError', 'Введите целое число дней от 1 до 3650 или от -1 до -3650.');
+            amount.focus();
             return;
           }
-          if (sign < 0 && !confirm('Убавить ' + days + ' дн. у ключа? Текущий срок: ' + formatDate(key.expires_at))) return;
-          plus.disabled = true; minus.disabled = true; amount.disabled = true;
+          if (days < 0 && !confirm('Убавить ' + Math.abs(days) + ' дн. у ключа? Текущий срок: ' + formatDate(key.expires_at))) return;
+          apply.disabled = true; amount.disabled = true;
           showError('dashboardError', '');
           try {
-            await api('/admin/keys/' + key.id + '/days', { method: 'POST', body: JSON.stringify({ days: sign * days }) });
+            await api('/admin/keys/' + key.id + '/days', { method: 'POST', body: JSON.stringify({ days: days }) });
             await loadKeys();
           } catch (error) {
             if (error.status !== 401) showError('dashboardError', error.message);
-            plus.disabled = false; minus.disabled = false; amount.disabled = false;
+            apply.disabled = false; amount.disabled = false;
           }
         }
-        plus.addEventListener('click', function () { adjustDays(1); });
-        minus.addEventListener('click', function () { adjustDays(-1); });
-        adjust.appendChild(amount); adjust.appendChild(plus); adjust.appendChild(minus);
+        apply.addEventListener('click', applyDays);
+        amount.addEventListener('keydown', function (event) {
+          if (event.key === 'Enter') { event.preventDefault(); applyDays(); }
+        });
+        adjust.appendChild(amount); adjust.appendChild(apply);
         expiresCell.appendChild(adjust);
       }
       row.appendChild(expiresCell);
@@ -538,7 +570,7 @@ footer{border-top-color:var(--line);color:var(--dim)}
       flagsBox.className = 'flags';
       const currentFlags = key.flags && typeof key.flags === 'object' ? key.flags : {};
       [
-        ['product_specter', 'Specter External Roblox'],
+        ['product_specter', 'Specter External'],
         ['test_protection', 'test_protection'],
         ['strict_integrity', 'strict_integrity'],
         ['require_loader_token', 'require_loader_token'],
