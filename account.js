@@ -225,7 +225,7 @@
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
-      link.download = (lastUpdateMeta && lastUpdateMeta.file) ? lastUpdateMeta.file : 'Specter-1.8.zip';
+      link.download = (lastUpdateMeta && lastUpdateMeta.file) ? lastUpdateMeta.file : 'Specter-1.8.1.zip';
       document.body.appendChild(link);
       link.click();
       link.remove();
@@ -246,7 +246,7 @@
   }
 
   function fillUpdateFields(data) {
-    document.getElementById('upVersion').textContent = data.version || '1.8';
+    document.getElementById('upVersion').textContent = data.version || '1.8.1';
     document.getElementById('upSize').textContent = formatSize(data.size);
     const sha = document.getElementById('upSha');
     sha.textContent = data.sha256 ? data.sha256.slice(0, 12) + '…' : '—';
