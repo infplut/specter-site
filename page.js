@@ -32,8 +32,10 @@ window.addEventListener('scroll', activeSection, {passive:true});
 activeSection();
 }
 
-const photos = [...document.querySelectorAll('[data-photo]')];
-const scenes = new Map([['summit', $('.scenery')]]);
+// One fixed background (summit) and the background animation is always on:
+// no landscape picker, no motion toggle, no reduced-motion opt-out.
+document.body.classList.add('animated');
+
 function landscapeImage(name, className) {
   const picture = document.createElement('picture');
   picture.className = className;
@@ -49,8 +51,8 @@ function landscapeImage(name, className) {
 
 // Keep the full photograph visible until every transparent layer is ready.
 async function prepareSummit() {
-  const summit = scenes.get('summit');
-  if (summit.querySelector('.planes')) return;
+  const summit = $('.scenery');
+  if (!summit || summit.querySelector('.planes')) return;
   const planes = document.createElement('div');
   planes.className = 'planes';
   for (const layer of ['valley','ridge','peak']) {
@@ -64,33 +66,7 @@ async function prepareSummit() {
     planes.remove();
   }
 }
-
-let requested = 'summit';
-async function changePhoto(name) {
-  requested = name;
-  if (!scenes.has(name)) {
-    const scene = document.createElement('div');
-    scene.className = `scenery ${name}`;
-    scene.setAttribute('aria-hidden','true');
-    scene.append(landscapeImage(name, 'panorama'));
-    $('.hero').prepend(scene);
-    scenes.set(name, scene);
-  }
-  const scene = scenes.get(name);
-  try { await scene.querySelector('img').decode(); }
-  catch { return; }
-  if (requested !== name) return;
-  scenes.forEach(node => node.classList.toggle('visible', node === scene));
-  if (name === 'summit' && document.body.classList.contains('animated')) prepareSummit();
-  $('.hero').dataset.landscape = name;
-  photos.forEach(button => button.setAttribute('aria-pressed',String(button.dataset.photo === name)));
-  try { localStorage.setItem('specter-landscape',name); } catch {}
-}
-photos.forEach(button => button.onclick = () => changePhoto(button.dataset.photo));
-try {
-  const saved = localStorage.getItem('specter-landscape');
-  if (saved && photos.some(button=>button.dataset.photo===saved)) changePhoto(saved);
-} catch {}
+prepareSummit();
 
 if ($('.showcase')) initGallery();
 function initGallery() {
@@ -146,31 +122,6 @@ extra.onclick = () => enlarge($('.extra img'));
 dialog.onclick = e => { if (e.target === dialog) dialog.close(); };
 }
 
-// The same control pauses the camera, mist, sunlight and particles.
-const motion = $('.motion');
-const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-function setMotion(on) {
-  document.body.classList.toggle('animated', on);
-  if (on && requested === 'summit') prepareSummit();
-  motion.title = on ? 'Приостановить анимацию фона и частиц' : 'Запустить анимацию фона и частиц';
-  motion.setAttribute('aria-label', motion.title);
-}
-let motionEnabled = !reduced.matches;
-try {
-  const choice = sessionStorage.getItem('specter-motion');
-  if (choice !== null) motionEnabled = choice === 'on';
-} catch {}
-setMotion(motionEnabled);
-reduced.addEventListener('change', () => {
-  setMotion(!reduced.matches);
-  try { sessionStorage.removeItem('specter-motion'); } catch {}
-});
-motion.onclick = () => {
-  const on = !document.body.classList.contains('animated');
-  setMotion(on);
-  try { sessionStorage.setItem('specter-motion', on ? 'on' : 'off'); } catch {}
-};
-motion.hidden = false;
 const visibleLayers = new IntersectionObserver(entries => {
   for (const entry of entries) entry.target.classList.toggle('playing', entry.isIntersecting);
 });

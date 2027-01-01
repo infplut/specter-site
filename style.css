@@ -48,7 +48,7 @@ svg { width:20px; height:20px; stroke:currentColor; stroke-width:1.75; stroke-li
 .skip:focus { top:15px }
 header { position:fixed;inset:0 0 auto;z-index:8;transition:background .3s }
 header.solid,header:has(.open) { background:#0c1010f2;backdrop-filter:blur(16px) }
-.bar,nav,.brand,.login,.platform,.horizon,.landscapes,.section-head,.tabs,.stage,.screens,.caption,footer,.back,summary {
+.bar,nav,.brand,.login,.platform,.horizon,.section-head,.tabs,.stage,.screens,.caption,footer,.back,summary {
   display:flex;align-items:center;
 }
 .bar,.horizon { width:calc(100% - 2*clamp(22px,5.2vw,104px));justify-content:space-between }
@@ -121,8 +121,6 @@ nav a:hover,nav a.active,footer a:hover { color:var(--sky) }
   color:#ffe7ab;transition:color .85s;--rise:-85px;
   mask-image:radial-gradient(ellipse 180px 130px at 50% 41%,transparent 40%,black);
 }
-.hero[data-landscape=forest] .particles { color:#ffcb78 }
-.hero[data-landscape=winter] .particles { color:#edf9ff;--rise:105px }
 .stage .particles { z-index:-1;color:#e1f4ff;opacity:.72;--rise:50px;mask-image:none }
 .particles i {
   position:absolute;width:var(--size);height:var(--size);border-radius:50%;
@@ -152,16 +150,6 @@ h1 { font:400 clamp(76px,7vw,114px)/1 Newsreader,Georgia,serif;letter-spacing:-.
 .horizon { position:absolute;bottom:clamp(20px,4.7vh,62px);left:0;right:0 }
 .platform { font-size:13px;color:#e0e4df;gap:10px;letter-spacing:.005em }
 .platform svg { fill:currentColor;width:15px;height:15px;stroke:none }
-.motion { display:grid;place-items:center;margin-left:auto;margin-right:15px;width:37px;height:37px;border:1px solid #fff4;border-radius:50%;background:#0002 }
-.motion:hover { background:#fff2 }
-.motion svg { width:16px;height:16px;stroke-width:2.4 }
-.motion .play { fill:currentColor;stroke-width:1.5 }
-.animated .play,body:not(.animated) .pause { display:none }
-.landscapes { gap:10px }
-.landscapes button { padding:3px;border:1px solid transparent;border-radius:9px;opacity:.67;transition:opacity .25s,border-color .25s }
-.landscapes button[aria-pressed=true] { border-color:#fffc;opacity:1 }
-.landscapes button:hover { opacity:1 }
-.landscapes img { width:57px;height:37px;border-radius:5px;object-fit:cover }
 .section { padding:clamp(60px,6.4vw,95px) 0;border-top:1px solid var(--line) }
 .showcase { border:0 }
 .section-head,.caption { justify-content:space-between }
@@ -247,10 +235,6 @@ footer .brand { color:var(--ink);margin-right:auto }
   .platform svg { width:14px;height:14px }
   h1 { font-size:clamp(62px,17vw,80px) }
   .copy p { font-size:16px;margin:6px 0 24px }
-  .landscapes { gap:3px }
-  .motion { margin-right:6px;width:32px;height:32px }
-  .landscapes img { width:43px;height:31px }
-  .landscapes button { padding:3px }
   .section { padding-block:44px }
   .section-head { margin-bottom:20px }
   .tabs { gap:8px }
@@ -289,7 +273,6 @@ footer .brand { color:var(--ink);margin-right:auto }
 @media(max-width:383px) {
   .platform { font-size:11px;gap:6px }
   .horizon { width:calc(100% - 24px) }
-  .landscapes img { width:36px }
 }
 @media(max-height:520px) and (orientation:landscape) {
   .hero { min-height:366px }
